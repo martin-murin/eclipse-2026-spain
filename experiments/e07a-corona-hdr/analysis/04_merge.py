@@ -1,55 +1,39 @@
 #!/usr/bin/env python3
-"""The Pellett composite: tangential unsharp masking across the exposure ladder.
+"""Combine the five bracket rungs into one linear HDR image.
 
-    python3 analysis/04_merge.py
-    python3 analysis/04_merge.py --angle 12 --strength 1.4 --tag strong
+    python3 analysis/04_merge.py --tag v1
+    python3 analysis/04_merge.py --rungs ev-06,ev-03,ev+00 --tag inner
     python3 analysis/04_merge.py --show
 
-Reads the Siril-aligned rungs in out/hdr-merge/align/ and writes a 32-bit FITS
-to out/hdr-merge/pellett/. Curves and colour are left to you -- this stage is
-arithmetic only.
+Reads the aligned rung stacks and out/merge/shifts.json; writes
+out/merge/corona_linear_<tag>.fit -- linear radiance, and nothing else done to
+it. Structure enhancement is 05_enhance.py. This step only decides which
+exposure to believe at each pixel.
 
-WHY THIS AND NOT WHAT WE DID BEFORE
+HOW THE COMBINATION WORKS
 
-  The earlier merge divided by a RADIAL profile, which is isotropic: it removed
-  the brightness falloff and the streamers with it, because a streamer is a
-  radial feature and so is the gradient being removed.
+  1. Align each rung in memory, using the whole-pixel shifts in shifts.json.
+  2. Divide by exposure time, putting all five into the same units. This only
+     works because the stacks were saved without output normalisation.
+  3. Weight each rung by where it is trustworthy -- above its noise floor,
+     below the level at which it stops responding linearly -- and take the
+     weighted mean.
 
-  The eclipse convention instead blurs TANGENTIALLY -- around the Moon, not
-  outward from it. Subtracting that removes the azimuthal average at each
-  radius while leaving anything radial untouched. Streamers, plumes and rays
-  survive; the 1000x falloff does not. Druckmuller describes his adaptive
-  method as an improvement on exactly this "unsharp masking with a radially
-  blurred mask".
+WHERE THE SATURATION LIMIT COMES FROM
 
-THE STRUCTURE
+  Measured, not assumed. Each rung is compared against ev+00, and the level at
+  which their ratio departs from the expected exposure ratio is taken as the
+  point where that rung stops being linear. Comparing against the NEIGHBOURING
+  rung instead lets the weakest link set the ceiling for everything above it,
+  which once left the 1 s rung at full weight in a region where it reads 38%
+  low.
 
-  1. per rung: blur tangentially, take the difference -> a DETAIL image
-  2. sum the detail images across rungs, weighted by where each is well exposed
-  3. multiply the summed detail onto a brightness ENVELOPE
+WHY UPSTREAM NORMALISATION IS FATAL
 
-  The detail images are not viewable and are not meant to be -- they are
-  deviations about zero. All the brightness in the result comes from step 3.
-  That is why dividing by a blur looked white: it was an ingredient, not a
-  picture.
-
-WHY LOG SPACE
-
-  Differences are taken on log intensity, so a difference is a RATIO -- the
-  same fractional structure counts equally in the bright inner corona and the
-  faint outer corona. Subtracting linear intensities would let the inner corona
-  dominate the sum completely, which is the whole problem being solved.
-
-ENVELOPE
-
-  --envelope merge   an exposure-weighted linear merge, built here (default):
-                     each rung contributes where it is above the noise and
-                     below saturation, so the envelope is correctly exposed
-                     everywhere and the result keeps real radiometry
-  --envelope long    the 1 s rung alone, as in the original Pellett recipe
-
-  The merge is cached as envelope_linear.fit and reused unless --rebuild-env
-  is passed, since it takes a couple of minutes and rarely changes.
+  These five stacks are one measurement at five exposures, and the 12 EV ratio
+  between them is the entire basis of this step. Siril's `-output_norm`, and
+  `-norm=addscale` within a rung, both rescale a result to its own reference
+  frame and destroy that ratio.
 """
 import sys
 from pathlib import Path
@@ -75,9 +59,9 @@ REF = "ev+00"          # trusted rung for the saturation comparison: 8 frames,
                       # best behaved, and the registration reference
 EPS = 1e-7
 
-DEFAULTS = dict(angle=8.0, strength=1.2, cx=0.0, cy=0.0, rdisc=0.0,
-                nr=1400, ntheta=2880, sat=0.15, low_sigma=4.0,
-                clamp=1.5, norm_pct=99.99, min_conf=0.35)
+DEFAULTS = dict(cx=0.0, cy=0.0, rdisc=0.0,
+                sat=0.15, low_sigma=4.0,
+                norm_pct=99.99)
 
 
 def select_rungs(argv):
@@ -119,55 +103,6 @@ def parse(argv):
     p["envelope"] = argv[argv.index("--envelope") + 1] if "--envelope" in argv else "merge"
     return p
 
-
-def tangential_blur(img, p):
-    """Blur around the Moon, at constant radius.
-
-    Done by resampling into polar coordinates, smoothing along the ANGULAR
-    axis only, and resampling back. That is exactly Photoshop's Radial Blur in
-    'spin' mode, and it is the whole reason radial structure survives.
-    """
-    h, w = img.shape
-    cx, cy, nr, nt = p["cx"], p["cy"], int(p["nr"]), int(p["ntheta"])
-    rmax = float(np.hypot(max(cx, w - cx), max(cy, h - cy)))
-
-    r = np.linspace(0, rmax, nr, dtype=np.float32)
-    th = np.linspace(0, 2 * np.pi, nt, endpoint=False, dtype=np.float32)
-    R, T = np.meshgrid(r, th, indexing="ij")
-    yy_s = cy + R * np.sin(T)
-    xx_s = cx + R * np.cos(T)
-    polar = map_coordinates(img, [yy_s, xx_s], order=1,
-                            mode="nearest").astype(np.float32)
-
-    # Samples beyond the frame get clamped to the nearest edge pixel by
-    # map_coordinates. Blurring those in mixes real corona with replicated
-    # border values and prints bright wedges along the frame edges. Track
-    # which samples are real and use a normalised convolution instead.
-    valid = ((yy_s >= 0) & (yy_s <= h - 1) &
-             (xx_s >= 0) & (xx_s <= w - 1)).astype(np.float32)
-
-    k = max(3, int(p["angle"] / 360.0 * nt))
-    num = uniform_filter1d(polar * valid, size=k, axis=1, mode="wrap")
-    den = uniform_filter1d(valid, size=k, axis=1, mode="wrap")
-    polar = np.where(den > 1e-3, num / np.maximum(den, 1e-6), polar)
-
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    rad = np.hypot(yy - cy, xx - cx)
-    ang = np.mod(np.arctan2(yy - cy, xx - cx), 2 * np.pi)
-    coords = [rad / rmax * (nr - 1), ang / (2 * np.pi) * nt]
-    blurred = map_coordinates(polar, coords, order=1,
-                              mode="nearest").astype(np.float32)
-
-    # CONFIDENCE. Past a radius of about half the frame height, the only
-    # directions still inside the picture are towards the corners -- so the
-    # blur at those radii is measured from a handful of samples in a few
-    # angular sectors. Dividing by that tiny validity sum amplifies them into
-    # wedges that start at the centre and widen outward, which is exactly the
-    # shape they take. Return it so the caller can stop enhancing where the
-    # blur is not really measured.
-    conf = map_coordinates(den, coords, order=1,
-                           mode="nearest").astype(np.float32)
-    return blurred, conf
 
 
 def move(a, dy, dx):
@@ -293,45 +228,6 @@ def main(argv):
         del probe
 
     shifts = load_shifts()
-    detail = None
-    wsum = None
-    for rung in ORDER:
-        d = load_rung(rung, shifts)
-        lum = d.mean(axis=0).astype(np.float32)
-        del d
-        sky = float(np.median(lum[100:1000, 100:1000]))
-        sig = float(lum[100:1000, 100:1000].std())
-        lo = sky + p["low_sigma"] * sig
-
-        blur, conf = tangential_blur(lum, p)
-        dd = np.log(np.maximum(lum, EPS)) - np.log(np.maximum(blur, EPS))
-        # fade the detail out where the tangential blur had too few real
-        # samples to be meaningful; there the image is simply left alone
-        dd *= np.clip((conf - p["min_conf"]) / max(p["min_conf"], 1e-6), 0, 1)
-
-        # weight: this rung contributes where it is above noise and below
-        # saturation. The ceiling must be per-rung, not the global --sat:
-        # ev-06 tops out around 0.0017, so a band scaled to 0.15 left its
-        # ramp barely started and the rung contributed 0.0% of pixels --
-        # silently dropping the sharpest frame in the ladder.
-        hi = min(p["sat"], float(np.percentile(lum, 99.9)))
-        w = (np.clip((lum - lo) / max(0.2 * (hi - lo), 1e-9), 0, 1)
-             * np.clip((hi - lum) / max(0.2 * (hi - lo), 1e-9), 0, 1)).astype(np.float32)
-        detail = dd * w if detail is None else detail + dd * w
-        wsum = w if wsum is None else wsum + w
-        print(f"  {rung:7} tangential blur {p['angle']:.0f} deg   "
-              f"{(w > 0.01).mean():6.1%} of pixels contribute")
-        del lum, blur, dd, w
-
-    detail = detail / np.maximum(wsum, 1e-6)
-    raw_lo, raw_hi = float(detail.min()), float(detail.max())
-    # Clamp the log-ratio. Where the tangential blur approaches zero the ratio
-    # explodes -- unclamped this reached 10.96, i.e. a factor of 60000, which
-    # exp() then turned into pixels 3000x brighter than anything real. Those
-    # spikes are noise, not corona, and they wreck the output scaling.
-    detail = np.clip(detail, -p["clamp"], p["clamp"])
-    print(f"\n  summed detail: raw [{raw_lo:.2f}, {raw_hi:.2f}] log units, "
-          f"clamped to +/-{p['clamp']}")
 
     if p["envelope"] == "long":
         env = load_rung(ORDER[-1], load_shifts()) / EXPOSURE[ORDER[-1]]
@@ -342,11 +238,10 @@ def main(argv):
     else:
         env = build_envelope(p)
 
-    out = (env * np.exp(p["strength"] * detail)[None, :, :]).astype(np.float32)
-    # the disc carries no signal and only shows alignment mismatch
-    h, w2 = out.shape[-2:]
-    yy, xx = np.mgrid[0:h, 0:w2]
-    out[:, np.hypot(yy - p["cy"], xx - p["cx"]) < p["rdisc"] * 0.985] = 0.0
+    out = env.astype(np.float32)
+    # The lunar disc is NOT masked here. Masking is presentation, and doing it
+    # at this stage destroys the limb that 05_enhance.py needs in order to fit
+    # the disc -- which it then had to recover from this script's params file.
 
     # Normalise into [0,1]: 32-bit float FITS is expected in that range, and
     # Siril and GIMP both scale their display by the maximum. Leaving a few
@@ -357,7 +252,7 @@ def main(argv):
           f"({(out >= 1.0).mean():.4%} clipped at 1.0)")
 
     tag = f"_{p['tag']}" if p["tag"] else ""
-    f = DEST / f"corona_pellett{tag}.fit"
+    f = DEST / f"corona_linear{tag}.fit"
     fitsio.write(f, out)
     f.with_suffix(".params.txt").write_text(
         "\n".join(f"{k} = {v}" for k, v in p.items()) + "\n")

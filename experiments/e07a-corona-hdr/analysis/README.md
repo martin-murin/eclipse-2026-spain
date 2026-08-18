@@ -1,68 +1,99 @@
 # analysis — corona HDR
 
-Fully scripted, no GUI. Four numbered steps, run in order.
+Fully scripted, no GUI. Five numbered steps, run in order.
 
 ```bash
-python3 analysis/01_masters.py                # ~5 min   once
-python3 analysis/02_stack.py                  # ~10 min  when frames change
-python3 analysis/03_shifts.py                 # ~30 s    when stacks change
-python3 analysis/04_merge.py --tag v1         # ~2 min   tune freely
+python3 analysis/01_masters.py                       # ~5 min   once
+python3 analysis/02_stack.py                         # ~10 min  when frames change
+python3 analysis/03_shifts.py                        # ~30 s    when stacks change
+python3 analysis/04_merge.py --low-sigma 2 --tag v1  # ~2 min   combine exposures
+python3 analysis/05_enhance.py out/merge/corona_linear_v1.fit \
+        --method pellett --blend 0.5 --tag v1        # ~1 min   reveal structure
 ```
 
-Step 4 is re-run repeatedly while tuning; the others rarely change. Every
-output carries a `.params.txt` recording the values that produced it, so any
-version is reproducible.
+Step 5 is re-run repeatedly while tuning; 04 rarely changes and 01-03 almost
+never. Every output carries a `.params.txt` recording the values that produced
+it, so any version is reproducible.
 
 ```
 data/raw ──01──▶ out/masters/
          ──02──▶ out/stack-<rung>/<rung>_linear.fit
          ──03──▶ out/merge/shifts.json
-         ──04──▶ out/merge/corona_pellett_<tag>.fit
+         ──04──▶ out/merge/corona_linear_<tag>.fit        linear radiance
+         ──05──▶ out/merge/..._<method>_<tag>.fit         structure revealed
 ```
+
+The split matters: **04 decides which exposure to believe at each pixel; 05
+decides what to show.** Keeping them apart means the enhancement can be re-run
+against a fixed, physically meaningful merge, and two enhancement methods can be
+compared on identical input.
 
 ---
 
-## Parameters
+## Parameters — 05_enhance.py
 
-`04_merge.py` produces the image. `--show` prints the current defaults.
+Structure enhancement. `--method` selects how the detail field is computed;
+everything after is shared.
 
-### shape of the enhancement
+```bash
+python3 analysis/05_enhance.py <linear.fit> --method pellett --blend 0.5
+python3 analysis/05_enhance.py <linear.fit> --method nrgf --blend 0.4 --tag soft
+python3 analysis/05_enhance.py <linear.fit> --report     measure, write nothing
+```
 
-| flag | default | what it does |
-|---|---|---|
-| `--angle` | 8.0 | width of the tangential blur, in degrees. **The main aesthetic knob.** Small keeps fine radial detail only; large preserves broader structure. Useful range 6-30 |
-| `--strength` | 1.2 | how hard the detail is pushed onto the brightness envelope. 1.2 is gentle, 1.8 pronounced, 2.2 strong |
-| `--clamp` | 1.5 | ceiling on the log-ratio, in log units. Higher gives more aggressive detail; lower suppresses hot speckle. Unclamped this reached 10.9 — a factor of 57 000 — and produced pixels 3000× brighter than anything real |
-| `--min-conf` | 0.35 | how much of the blur window must be real data before any enhancement is applied. Higher suppresses artefacts near the frame edges |
+### method
 
-### which exposures contribute
+| | |
+|---|---|
+| `pellett` | tangential unsharp masking: blur around the disc at constant radius, take the log-ratio. Radial structure survives because the smoothing never crosses radii. Currently gives the best streamer detail |
+| `nrgf` | normalizing radial graded filter: `(I − μ(r)) / σ(r)` per annulus. Dividing by σ removes the *contrast* falloff as well as the brightness falloff, so faint outer structure is equalised too |
 
-| flag | default | what it does |
-|---|---|---|
-| `--low-sigma` | 4.0 | noise floor, in sky sigmas. **2 is the working value** — at the default of 4 the 1/4000 rung contributes 0%, so the sharpest frame in the ladder is silently absent |
-| `--sat` | 0.15 | hard ceiling on any rung's usable signal. Lower values make the long exposures hand over to shorter ones earlier |
-| `--envelope` | `merge` | `merge` = exposure-weighted combination of all five (correct radiometry). `long` = the 1 s rung alone, as in Pellett's original recipe |
-
-### output scaling
-
-| flag | default | what it does |
-|---|---|---|
-| `--norm-pct` | 99.99 | which percentile maps to 0.9. **Needed at all** because 32-bit FITS is read as [0,1] and outliers otherwise make the whole image render black. 99.9 gives a brighter result at the cost of more clipping |
-| `--tag` | — | suffix for the output filename; variants sit side by side |
-
-`--strength` and `--norm-pct` partly cancel: stronger detail raises the
-percentile, which scales the result back down. A stronger setting can therefore
-appear darker. Comparisons should be made on the linear FITS statistics rather
-than on previews at a fixed stretch.
-
-### geometry — measured each run; override only if the fit misbehaves
+### strength
 
 | flag | default | |
 |---|---|---|
-| `--cx --cy --rdisc` | fitted | the lunar disc, fitted on the reference rung each run. It was hardcoded once and broke silently when the stacks changed |
-| `--nr --ntheta` | 1400 / 2880 | polar resampling resolution for the tangential blur |
+| `--blend` | 0.5 | how hard the detail is applied. The gain is `exp(blend · tanh(field/soft))`, so it is strictly positive and bounded by `exp(±blend)` — 0.5 brightens or darkens by at most 1.65× |
+| `--soft` | 2.0 | how many σ count as "a lot" before the response saturates. Larger is gentler on extreme deviations |
+| `--clip` | 6.0 | hard ceiling on the field, in σ |
+
+An earlier linear form, `data × (1 + blend·field)`, drove anything below −1.4σ
+negative and clipped it to black, killing faint structure rather than dimming
+it. The exponential form cannot.
+
+### method-specific
+
+| flag | default | |
+|---|---|---|
+| `--angle` | 12.0 | *pellett*: tangential blur width in degrees. The main aesthetic knob, useful range 6–30 |
+| `--clamp` | 1.5 | *pellett*: ceiling on the log-ratio. Without it this reached 10.9 — a factor of 57 000 |
+| `--min-conf` | 0.35 | *pellett*: how much of the blur window must be real data. Higher suppresses edge artefacts |
+| `--nbin` `--smooth` | 700 / 15 | *nrgf*: radial binning of μ(r) and σ(r) |
+
+### background and geometry
+
+| flag | default | |
+|---|---|---|
+| `--bg-order` | 1 | fit and subtract a frame-wide gradient before enhancing. **Keep at 1.** The data carries a gradient ~100% of the sky level, and NRGF measures against the whole annulus so it would amplify it. Order 2 fits 2.5× the sky level and starts absorbing real coronal asymmetry |
+| `--mask-disc` | 1 | zero the lunar disc. The rungs disagree about where the limb is, so the merged edge is a blend of five boundaries |
+| `--rmin` | 1.02 | inner radius for statistics, in disc radii |
+| `--rmax` | auto | outer limit; default is the largest radius whose annulus still fits inside the frame |
+| `--cx --cy --rdisc` | fitted | disc geometry, fitted on the input |
 
 ---
+
+## Parameters — 04_merge.py
+
+Combines the rungs into linear radiance. Little reason to change these.
+
+| flag | default | |
+|---|---|---|
+| `--low-sigma` | 4.0 | noise floor in sky sigmas. **2 is the working value** — at 4 the 1/4000 rung contributes 0%, so the sharpest frame in the ladder is silently absent |
+| `--rungs` | all five | restrict the merge, e.g. `--rungs ev-06,ev-03,ev+00` for an inner-corona product. `REF` falls back automatically and the envelope cache is keyed per rung-set |
+| `--sat` | 0.15 | hard ceiling on any rung's usable signal |
+| `--envelope` | `merge` | `long` uses the 1 s rung alone, as in Pellett's original recipe |
+| `--norm-pct` | 99.99 | which percentile maps to 0.9. Needed because 32-bit FITS is read as [0,1] and outliers otherwise render the image black |
+| `--rebuild-env` | — | ignore the cached envelope |
+
 
 ## The other steps
 
@@ -92,16 +123,23 @@ hand if a measurement looks wrong.
 ## Example: sweeping the main knob
 
 ```bash
-# current working settings
-python3 analysis/04_merge.py --low-sigma 2 --strength 1.8 --angle 12 --tag base
+python3 analysis/04_merge.py --low-sigma 2 --tag base       # once
 
-# sweep the main knob
 for a in 6 12 20 30; do
-  python3 analysis/04_merge.py --low-sigma 2 --strength 1.8 --angle $a --tag a$a
+  python3 analysis/05_enhance.py out/merge/corona_linear_base.fit \
+          --method pellett --angle $a --tag a$a
 done
 
-# then stretch and look
 python3 analysis/tools/preview_fits.py out/merge
+```
+
+The merge is computed once and reused; only the enhancement is swept. Comparing
+the two methods on identical input is the same shape:
+
+```bash
+for m in pellett nrgf; do
+  python3 analysis/05_enhance.py out/merge/corona_linear_base.fit --method $m --tag $m
+done
 ```
 
 Stretching is deliberately not automated. The merge output is linear; `asinh`
