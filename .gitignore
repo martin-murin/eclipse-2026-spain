@@ -1,0 +1,60 @@
+# ─── The rule ────────────────────────────────────────────────────────────────
+#
+#   out/ is regenerable. data/raw/ is irreplaceable. Neither belongs in git.
+#   Anything worth keeping must live somewhere else.
+#
+# What IS tracked is a few hundred KB of text: the scripts, the manifests, the
+# reasoning, the settings that were used. That is the repository. The pixels
+# are archived separately (data/ uploads as a unit; out/ can be deleted and
+# rebuilt by running the numbered steps).
+
+# ─── working directories: entirely regenerable ───────────────────────────────
+# Intermediate FITS, aligned frames, stacks, merges, previews, Siril scratch.
+# 59 GB at the time of writing. `analysis/01..04` rebuilds all of it.
+out/
+
+# ─── image data: precious, but archived not versioned ────────────────────────
+# The RAWs are the only irreplaceable thing here and are frozen read-only.
+# MANIFEST.csv and the READMEs beside them ARE tracked -- see the un-ignores
+# below -- because they are the record of what the pixels are.
+data/*/raw/
+data/*/jpeg/
+
+# ─── finished images ─────────────────────────────────────────────────────────
+# Deliberately empty until something is final; large when it is not.
+export/
+
+# ─── by extension, wherever they turn up ─────────────────────────────────────
+*.fit
+*.fits
+*.ARW
+*.arw
+*.CR2 *.CR3 *.NEF *.DNG *.RAF *.ORF *.RW2
+*.tif
+*.tiff
+*.jpg
+*.jpeg
+*.png
+*.mp4
+*.mov
+*.xcf
+
+# ─── un-ignore the small text that documents the above ───────────────────────
+# Negations must come after the patterns they override, and a directory cannot
+# be un-ignored if a parent directory is ignored -- hence `data/*/raw/` above
+# rather than `data/`.
+!data/*/MANIFEST.csv
+!data/*/README.md
+!**/*.md
+
+# ─── generated, machine-specific, or noise ───────────────────────────────────
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+*.seq
+*.bak
+*.csv.bak
+.DS_Store
+*~
+*.swp
