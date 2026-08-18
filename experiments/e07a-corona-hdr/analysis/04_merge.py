@@ -67,8 +67,9 @@ INPUTS = frames.OUT / "merge" / "inputs"
 SHIFTS = frames.OUT / "merge" / "shifts.json"
 ENVCACHE = DEST_ENV = None  # set below
 DEST = frames.OUT / "merge"
-ENVCACHE = DEST / "envelope_linear.fit"
+ENVCACHE = DEST / "envelope_linear.fit"    # re-pointed per rung-set in main()
 ORDER = ["ev-06", "ev-03", "ev+00", "ev+03", "ev+06"]
+ALL_RUNGS = list(ORDER)          # ORDER is narrowed by --rungs at runtime
 EXPOSURE = {"ev-06": 1/4000, "ev-03": 1/500, "ev+00": 1/60, "ev+03": 1/8, "ev+06": 1.0}
 REF = "ev+00"          # trusted rung for the saturation comparison: 8 frames,
                       # best behaved, and the registration reference
@@ -77,6 +78,35 @@ EPS = 1e-7
 DEFAULTS = dict(angle=8.0, strength=1.2, cx=0.0, cy=0.0, rdisc=0.0,
                 nr=1400, ntheta=2880, sat=0.15, low_sigma=4.0,
                 clamp=1.5, norm_pct=99.99, min_conf=0.35)
+
+
+def select_rungs(argv):
+    """Narrow the merge to a subset of the ladder.
+
+    Merging only the short exposures concentrates on the inner corona and the
+    prominences, which the 1 s rung otherwise swamps -- it is 60x brighter and
+    dominates the weighting wherever it is valid. `--rungs ev-06,ev-03` is a
+    legitimate product in its own right, not a degraded version of the full
+    merge.
+
+    REF is the rung the others are checked for saturation against, and the one
+    the lunar disc is fitted on. It must be inside the selection; the longest
+    exposure in the set is the wrong choice (nothing to compare it against), so
+    the second longest is used when the default is unavailable.
+    """
+    global ORDER, REF
+    if "--rungs" not in argv:
+        return
+    want = [s.strip() for s in argv[argv.index("--rungs") + 1].split(",")]
+    unknown = [w for w in want if w not in ALL_RUNGS]
+    if unknown:
+        raise SystemExit(f"  unknown rung(s) {unknown}; known: {ALL_RUNGS}")
+    ORDER = [r for r in ALL_RUNGS if r in want]
+    if len(ORDER) < 2:
+        raise SystemExit("  at least two rungs are needed to merge")
+    if REF not in ORDER:
+        REF = ORDER[-2]
+    print(f"  rungs: {' '.join(ORDER)}   reference: {REF}")
 
 
 def parse(argv):
@@ -236,12 +266,16 @@ def build_envelope(p):
 
 
 def main(argv):
+    select_rungs(argv)
     p = parse(argv)
     if "--show" in argv:
         for k, v in p.items():
             print(f"  {k:12} {v}")
         return 0
     DEST.mkdir(parents=True, exist_ok=True)
+    global ENVCACHE
+    if ORDER != ALL_RUNGS:
+        ENVCACHE = DEST / ("envelope_" + "-".join(ORDER) + ".fit")
 
     # Fit the lunar disc rather than trusting a constant. The centre was
     # hardcoded from an earlier set of stacks; when the stacking changed, the
