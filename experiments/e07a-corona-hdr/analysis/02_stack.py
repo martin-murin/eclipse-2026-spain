@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Calibrate, align and stack one rung end to end. No GUI.
 
-    python3 analysis/stack_rungs_auto.py                 all five rungs
-    python3 analysis/stack_rungs_auto.py ev+00           one
-    python3 analysis/stack_rungs_auto.py --keep          keep the scratch frames
+    python3 analysis/02_stack.py                 all five rungs
+    python3 analysis/02_stack.py ev+00           one
+    python3 analysis/02_stack.py --keep          keep the scratch frames
 
 Writes out/stack-<rung>/<rung>_linear.fit -- linear, 32-bit, colour, ready for
-measure_shifts.py and merge_pellett.py.
+03_shifts.py and 04_merge.py.
 
 WHAT REPLACED THE MANUAL STEP
 
@@ -61,7 +61,7 @@ def calibrate(ev, work):
     flat = frames.MASTERS / "master_flat.fit"
     for m in (dark, flat):
         if not m.exists():
-            raise SystemExit(f"  {m} missing -- run build_masters.py")
+            raise SystemExit(f"  {m} missing -- run 01_masters.py")
     siril.link_tree(lights, work / "lights")
     siril.run(["set32bits", "setext fit", "cd lights",
                "convert light -out=../proc", "cd ../proc",

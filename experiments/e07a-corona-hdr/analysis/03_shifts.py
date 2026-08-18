@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Measure the cross-rung alignment once and cache it as shifts.json.
 
-    python3 analysis/measure_shifts.py              measure and write
-    python3 analysis/measure_shifts.py --check      compare against Siril's r_ files
-    python3 analysis/measure_shifts.py --ref ev+00  reference rung
+    python3 analysis/03_shifts.py              measure and write
+    python3 analysis/03_shifts.py --check      compare against Siril's r_ files
+    python3 analysis/03_shifts.py --ref ev+00  reference rung
 
 The five rung stacks each came out of their own Siril session, registered to
 their own reference frame, so they do not agree with each other -- by up to

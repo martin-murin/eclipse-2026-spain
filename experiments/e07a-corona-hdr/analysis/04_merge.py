@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """The Pellett composite: tangential unsharp masking across the exposure ladder.
 
-    python3 analysis/pellett.py
-    python3 analysis/pellett.py --angle 12 --strength 1.4 --tag strong
-    python3 analysis/pellett.py --show
+    python3 analysis/04_merge.py
+    python3 analysis/04_merge.py --angle 12 --strength 1.4 --tag strong
+    python3 analysis/04_merge.py --show
 
 Reads the Siril-aligned rungs in out/hdr-merge/align/ and writes a 32-bit FITS
 to out/hdr-merge/pellett/. Curves and colour are left to you -- this stage is
@@ -195,7 +195,7 @@ def saturation_limits(data, p):
 
 def load_shifts():
     if not SHIFTS.exists():
-        raise SystemExit(f"  {SHIFTS} not found -- run measure_shifts.py first")
+        raise SystemExit(f"  {SHIFTS} not found -- run 03_shifts.py first")
     return json.loads(SHIFTS.read_text())["shifts_dy_dx"]
 
 

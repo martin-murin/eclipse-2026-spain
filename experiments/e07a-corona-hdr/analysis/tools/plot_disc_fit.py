@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Plot the fitted lunar disc over each rung, so the fit can be checked by eye.
 
-    python3 analysis/plot_disc_fit.py             the aligned r_light_ set
-    python3 analysis/plot_disc_fit.py --raw       the unaligned stacks
+    python3 analysis/tools/plot_disc_fit.py             the aligned r_light_ set
+    python3 analysis/tools/plot_disc_fit.py --raw       the unaligned stacks
 
 Writes out/disc-fit/<rung>_fit.png — one panel per rung showing:
 
@@ -31,6 +31,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+import align
 import discfit
 import fitsio
 import frames
@@ -46,21 +47,32 @@ LABEL = {1: "ev-06  1/4000", 2: "ev-03  1/500", 3: "ev+00  1/60",
 
 def main(argv):
     raw = "--raw" in argv
-    d = frames.OUT / "hdr-merge" / ("" if raw else "align")
-    files = ([d / f"{frames.rung_name(ev)}_linear.fit" for ev, _ in frames.RUNGS]
-             if raw else sorted(d.glob("r_light_*.fit")))
+    d = frames.OUT / "merge" / "inputs"
+    files = [d / f"{frames.rung_name(ev)}_linear.fit" for ev, _ in frames.RUNGS]
     files = [f for f in files if f.exists()]
     if not files:
-        raise SystemExit(f"  nothing found in {d}")
+        raise SystemExit(f"  nothing found in {d} -- run 03_shifts.py first")
+    # by default show the rungs AS THE MERGE SEES THEM, i.e. with shifts.json
+    # applied; --raw shows them unaligned, which is what the spread looks like
+    # before registration
+    shifts = {}
+    sj = frames.OUT / "merge" / "shifts.json"
+    if not raw and sj.exists():
+        import json
+        shifts = json.loads(sj.read_text())["shifts_dy_dx"]
     OUT.mkdir(parents=True, exist_ok=True)
 
     step = 2
     res = []
     for i, f in enumerate(files, 1):
-        g = fitsio.read(f)[0].mean(axis=0)[::step, ::step]
+        full = fitsio.read(f)[0].mean(axis=0).astype(np.float32)
+        s = shifts.get(f.stem.replace("_linear", ""))
+        if s:
+            full = align.move(full, *s)
+        g = full[::step, ::step]
         pts, angs = discfit.edge_points(g, step)
         cx, cy, r, p, a, dev, dropped = discfit.robust(pts, angs)
-        exp = float(fitsio.read(f)[1].get("EXPTIME", 0))
+        exp = float(fitsio.read(f)[1].get("EXPTIME", 0) or 0)
         res.append(dict(name=LABEL.get(i, f.name), exp=exp, cx=cx, cy=cy, r=r,
                         pts=p, ang=a, dev=dev, dropped=dropped, g=g, step=step))
         print(f"  {LABEL.get(i, f.name):16} centre=({cx:7.1f},{cy:7.1f})  r={r:6.1f}  "

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Write a JPEG beside every FITS in a folder, so the whole tree is browsable.
 
-    python3 analysis/preview_fits.py out/manual-stack-ev+00
-    python3 analysis/preview_fits.py <dir> --size 3000
-    python3 analysis/preview_fits.py <dir> --force      redo existing JPEGs
+    python3 analysis/tools/preview_fits.py out/manual-stack-ev+00
+    python3 analysis/tools/preview_fits.py <dir> --size 3000
+    python3 analysis/tools/preview_fits.py <dir> --force      redo existing JPEGs
 
 Each `foo.fit` gets a `foo.jpg` next to it. Same stem, same folder — so which
 picture came from which file is never in question, and comparing frame to

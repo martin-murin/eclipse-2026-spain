@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the calibration masters. Runs once; everything else depends on it.
 
-    python3 analysis/build_masters.py
+    python3 analysis/01_masters.py
 
 WHAT GETS BUILT, AND WHY EACH ONE
 

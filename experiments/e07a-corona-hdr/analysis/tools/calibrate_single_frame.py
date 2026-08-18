@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Calibrate ONE light frame and write a viewable JPEG beside it.
 
-    python3 analysis/calibrate_single_frame.py DSC07199        by frame name
-    python3 analysis/calibrate_single_frame.py ev+00 3         by rung and position
-    python3 analysis/calibrate_single_frame.py DSC07199 --no-flat
-    python3 analysis/calibrate_single_frame.py DSC07199 --lo 0.0003 --mid 0.05
-    python3 analysis/calibrate_single_frame.py DSC07199 --size 4000
+    python3 analysis/tools/calibrate_single_frame.py DSC07199        by frame name
+    python3 analysis/tools/calibrate_single_frame.py ev+00 3         by rung and position
+    python3 analysis/tools/calibrate_single_frame.py DSC07199 --no-flat
+    python3 analysis/tools/calibrate_single_frame.py DSC07199 --lo 0.0003 --mid 0.05
+    python3 analysis/tools/calibrate_single_frame.py DSC07199 --size 4000
 
 Writes out/single/<name>_cal.fit and <name>_cal.jpg — the FITS and the picture
 made from it, side by side, so there is never a question of which produced which.
@@ -82,7 +82,7 @@ def main(argv):
     dark = frames.MASTERS / f"master_dark_{rung}.fit"
     flat = frames.MASTERS / "master_flat.fit"
     if not dark.exists():
-        raise SystemExit(f"  {dark} missing — run build_masters.py")
+        raise SystemExit(f"  {dark} missing — run 01_masters.py")
 
     OUT.mkdir(parents=True, exist_ok=True)
     tag = f"{path.stem}_{rung}" + ("" if use_flat else "_noflat")
