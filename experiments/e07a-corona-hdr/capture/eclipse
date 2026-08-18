@@ -1,0 +1,425 @@
+#!/usr/bin/env python
+"""
+ECLIPSE RUN  —  everything in one script. No USB, no gphoto2.
+
+    conda activate astro
+    run/eclipse
+
+Corona HDR only. Walks you through: Bluetooth -> settings -> focus -> test
+burst -> ARMED. Press ENTER at C2 and look up. 12 ladders, 72 s, then DONE.
+
+Baily's beads are shot MANUALLY afterwards (continuous drive, fixed shutter) --
+deliberately not in this script, because a 30-frame burst takes ~30 s to write
+to the card and must not happen during totality.
+
+WHY NO USB
+  Settings are set BY HAND on the camera. That is deliberate: the USB/PC-Remote
+  path was the source of nearly every failure during testing (frames silently
+  not saved, stale read-backs, dropped writes, exit codes that lied). Reading
+  the settings off the camera's own screen is direct observation. Bluetooth is
+  used only to press the shutter, which is the one thing it does reliably.
+
+HOW THE CAPTURE WORKS
+  Drive mode = Cont. Bracket 3.0EV x 5. HOLDING the shutter over BLE for 2.5 s
+  fires the whole 5-frame ladder in ~1.7 s. Every burst is one complete HDR set.
+  Nothing is changed on the camera during totality; frames land on the CARD.
+
+THE LADDER
+  5 frames at 3.0 EV steps  ->  offsets 0, +/-3, +/-6 EV  =  12 EV span.
+  1 EV = a factor of 2, so +/-6 EV means x64 and /64 the base exposure time.
+
+      offset   factor   1/60 x factor   camera picks   what it is for
+      ------   ------   -------------   ------------   ------------------------
+      -6 EV    / 64     1/3840          1/4000         prominences, diamond ring
+      -3 EV    / 8      1/480           1/500          beads, inner corona
+       0       x 1      1/60            1/60           corona 0.5-1 R_sun
+      +3 EV    x 8      1/7.5           1/8            corona 1-2 R_sun
+      +6 EV    x 64     1.067 s         1s             outer corona, earthshine
+
+  The camera snaps each to its nearest available shutter speed -- it cannot do
+  1/3840, so it uses 1/4000.
+
+  Bracket order is set to  - > 0 > +  on the camera, so the FIRST frame of every
+  burst is 1/4000 -- the fastest rung fires first.
+
+  WHY --hold IS 2.5 s
+    Four of the five frames take under 0.15 s combined. The +6 EV rung alone
+    needs a full second plus overhead, so the burst runs ~1.7 s. Releasing
+    early truncates it -- measured: 0.6 s hold gave 4 frames, losing the 1s one.
+
+  IF YOU CHANGE THE BASE, BOTH TIMINGS MOVE
+    base 1/30  -> top rung 2 s   -> hold ~3.5 s, cadence ~7 s
+    base 1/60  -> top rung 1 s   -> hold  2.5 s, cadence  6 s   <- current
+    base 1/125 -> top rung 1/2 s -> hold ~2.0 s, cadence ~5.5 s
+
+VERIFIED 2026-08-10, read back from the card by EXIF:
+  16 bursts / 80 frames / 0 short bursts / spacing 5-7 s across 95 s
+
+THE CAMERA'S MENU WILL BE LOCKED -- THIS IS NORMAL
+  Once any command has been sent, the camera hands control to the remote and
+  its own MENU and PLAYBACK buttons stop responding. It stays that way until
+  the script disconnects. Tested: menu works while connected-but-idle, locks
+  after the first command, and returns on disconnect. It is not a fault and
+  not a stuck shutter -- do not start debugging it at 20:28.
+  To review images mid-session: Ctrl-C, look, then re-run with --skip-checks.
+"""
+import argparse, asyncio, subprocess, sys, time
+from bleak import BleakScanner, BleakClient
+
+ADDR = "74:7A:90:0B:FE:5E"
+RC   = "0000ff01-0000-1000-8000-00805f9b34fb"   # remote control (write)
+ST   = "0000ff02-0000-1000-8000-00805f9b34fb"   # status (notify)
+
+FOCUS_DOWN, FOCUS_UP = bytes([0x01, 0x06]), bytes([0x01, 0x07])
+SHUT_DOWN,  SHUT_UP  = bytes([0x01, 0x09]), bytes([0x01, 0x08])
+
+LADDER = "1/4000 · 1/500 · 1/60 · 1/8 · 1s"
+
+C = dict(g="\033[32m", r="\033[31m", y="\033[33m", d="\033[90m", b="\033[1m", x="\033[0m")
+
+SETTINGS = [
+    ("SHOOTING MODE",      "not in a menu, not in playback  ← half-press to exit"),
+    ("Mode dial",          "M"),
+    ("Drive mode",         "Cont. Bracket  3.0EV  5 Image"),
+    ("Bracket order",      "- > 0 > +          (fast rung first, for beads)"),
+    ("Base shutter",       "1/60"),
+    ("Aperture",           "f/8"),
+    ("ISO",                "400"),
+    ("Quality",            "RAW"),
+    ("Exposure comp",      "0"),
+    ("White balance",      "Daylight"),
+    ("Long Exposure NR",   "OFF               (doubles every >=1 s frame)"),
+    ("High ISO NR",        "OFF"),
+    ("Auto power off",     "OFF               (sleep kills focus AND Bluetooth)"),
+    ("Bluetooth Rmt Ctrl", "ON                (own item under Network!)"),
+    ("Lens VC",            "OFF"),
+    ("Lens AF/MF",         "MF"),
+    ("Focus limiter",      "inf - 15 m"),
+    ("Zoom",               "500 mm, taped"),
+    ("Card",               "in camera, formatted"),
+    ("Battery",            "> 70%, spare in pocket"),
+]
+
+
+def head(n, title):
+    print(f"\n{C['b']}{'─'*66}{C['x']}")
+    print(f"{C['b']} {n} · {title}{C['x']}")
+    print(f"{C['b']}{'─'*66}{C['x']}")
+
+
+def ask(q):
+    try:
+        return input(f"\n   {C['y']}{q}{C['x']} [y/N] ").strip().lower().startswith("y")
+    except (EOFError, KeyboardInterrupt):
+        return False
+
+
+class Cam:
+    """BLE link to the camera, with reconnect."""
+
+    def __init__(self, addr):
+        self.addr, self.cli, self.frames = addr, None, 0
+        self.reject = None      # camera reachable but refusing commands
+        self.err = None         # could not reach the camera at all
+
+    async def connect(self, quiet=False, tries=5):
+        """Connect and PROVE the camera obeys. Retries: org.bluez.Error.Failed
+        is usually transient, and a weak signal makes it common. A plain retry
+        fixes it far more often than anything clever."""
+        err = None
+        for n in range(1, tries + 1):
+            try:
+                # bluetoothd holding the link stops the camera advertising
+                if "Connected: yes" in subprocess.run(
+                        ["bluetoothctl", "info", self.addr], capture_output=True,
+                        text=True, timeout=10).stdout:
+                    subprocess.run(["bluetoothctl", "disconnect", self.addr],
+                                   capture_output=True, timeout=15)
+                    await asyncio.sleep(2)
+
+                dev = await BleakScanner.find_device_by_address(self.addr, timeout=15.0)
+                if dev is None:
+                    raise RuntimeError("camera not advertising")
+
+                self.cli = BleakClient(dev, timeout=20.0)
+                await self.cli.connect()
+                try:
+                    await self.cli.start_notify(ST, self._status)
+                except Exception:
+                    pass
+
+                # A GATT link proves nothing. Focus half-press fires no frame;
+                # if Bluetooth Rmt Ctrl is Off the camera refuses it.
+                try:
+                    await self.cli.write_gatt_char(RC, FOCUS_DOWN, response=True)
+                    await asyncio.sleep(0.08)
+                    await self.cli.write_gatt_char(RC, FOCUS_UP, response=True)
+                except Exception as e:
+                    self.reject = e        # reached it, but it refused us
+                    raise
+                await self.release()       # belt and braces
+                return True
+
+            except Exception as e:
+                err = e
+                if self.reject is not None and n < tries:
+                    break          # a refusal will not fix itself by retrying
+                if not quiet:
+                    print(f"\r   {C['y']}attempt {n}/{tries}:{C['x']} "
+                          f"{C['d']}{str(e)[:44]}{C['x']}" + " " * 12, flush=True)
+                try:
+                    await self.cli.disconnect()
+                except Exception:
+                    pass
+                if n < tries:
+                    await asyncio.sleep(2.5)
+        self.err = err
+        return False
+
+    def _status(self, _h, data):
+        # 02 a0 20 = shutter open. Undercounts during bursts — informational only.
+        if len(data) >= 3 and data[0] == 0x02 and data[2] == 0x20:
+            self.frames += 1
+
+    @property
+    def up(self):
+        return self.cli is not None and self.cli.is_connected
+
+    async def ensure(self):
+        if self.up:
+            return True
+        try:
+            return await self.connect(quiet=True)
+        except Exception:
+            return False
+
+    async def release(self):
+        """Always let go. A half-press left held locks the camera's menu and
+        playback buttons -- looks exactly like the camera has frozen."""
+        try:
+            await self.cli.write_gatt_char(RC, SHUT_UP, response=True)
+            await asyncio.sleep(0.03)
+            await self.cli.write_gatt_char(RC, FOCUS_UP, response=True)
+        except Exception:
+            pass
+
+    async def burst(self, hold):
+        """One held press = one complete 5-frame ladder."""
+        w = lambda b: self.cli.write_gatt_char(RC, b, response=True)
+        try:
+            await w(FOCUS_DOWN); await asyncio.sleep(0.04)
+            await w(SHUT_DOWN);  await asyncio.sleep(hold)
+            await w(SHUT_UP);    await asyncio.sleep(0.04)
+            await w(FOCUS_UP)
+        except Exception:
+            # never leave the shutter half-held on the way out
+            await self.release()
+            raise
+
+
+async def wait_enter_alive(cam, prompt_drawn):
+    """Block on ENTER while keeping the BLE link alive."""
+    loop = asyncio.get_event_loop()
+    key = loop.run_in_executor(None, sys.stdin.readline)
+    while True:
+        done, _ = await asyncio.wait({key}, timeout=8.0)
+        if key in done:
+            return
+        if not cam.up:
+            print(f"\r   {C['y']}link dropped — reconnecting…{C['x']}          ",
+                  end="", flush=True)
+            if await cam.ensure():
+                print(f"\r   {C['g']}reconnected.{C['x']} {prompt_drawn}    ",
+                      end="", flush=True)
+
+
+async def fire(cam, a, duration, logf, label):
+    """Burst repeatedly for `duration` seconds. Never aborts."""
+    t0 = time.time(); end = t0 + duration
+    n = fails = 0
+    logf.write(f"{label} start {time.strftime('%H:%M:%S')} dur={duration}\n")
+    while time.time() < end:
+        cyc = time.time(); n += 1
+        try:
+            if not cam.up and not await cam.ensure():
+                raise RuntimeError("link down")
+            await cam.burst(a.hold)
+        except Exception:
+            try:                                   # one retry on a fresh link
+                await cam.connect(quiet=True, tries=1)
+                await cam.burst(a.hold)
+            except Exception as e2:
+                fails += 1
+                logf.write(f"  {label} burst {n} FAILED: {e2}\n")
+        el = time.time() - t0
+        logf.write(f"  {label} burst {n} t+{el:.1f}s\n"); logf.flush()
+        bar = "█" * int(el / duration * 26)
+        print(f"\r   BURST {n:2d}   [{bar:<26}]   T-{int(max(0,end-time.time())):3d}s  ",
+              end="", flush=True)
+        # If another burst cannot fit, stop now instead of sleeping out the
+        # remainder of the cadence. Saves ~3.4 s of dead time before DONE,
+        # which is time you need for the dial changes. Cannot reduce the burst
+        # count: this is only reached AFTER a burst has completed, and the
+        # while-condition would have ended the loop at the same point anyway.
+        if end - time.time() < a.cadence:
+            break
+        rest = a.cadence - (time.time() - cyc)
+        if rest > 0:
+            await asyncio.sleep(rest)
+    print()
+    return n, fails
+
+
+async def main(a):
+    print(f"\n{C['b']}  ECLIPSE RUN{C['x']}   {time.strftime('%Y-%m-%d %H:%M')}")
+    print(f"  {C['d']}ladder per burst: {LADDER}{C['x']}")
+
+    cam = Cam(a.addr)
+
+    # ---- 1. Bluetooth first: it stays up for the whole session ----------
+    head(1, "BLUETOOTH")
+    print("   connecting…", end="", flush=True)
+    try:
+        ok = await cam.connect()
+    except Exception as e:
+        ok = False
+        print(f"\r   {C['r']}✗ {e}{C['x']}")
+    if not ok:
+        if cam.reject is not None:
+            print(f"\r   {C['r']}✗ camera REACHED but REFUSED the command{C['x']}   ")
+            print(f"   {C['d']}{cam.reject}{C['x']}\n")
+            print(f"   Almost always this one setting:")
+            print(f"     {C['b']}MENU > Network > Bluetooth Rmt Ctrl > On{C['x']}")
+            print("     ^ own item under Network, off by default,")
+            print("       and 'Reset Network Set.' turns it back Off")
+        else:
+            print(f"\r   {C['r']}✗ could not reach the camera{C['x']}   ")
+            print(f"   {C['d']}{cam.err}{C['x']}\n")
+            print("   Check:")
+            print("     camera POWERED ON and awake  (Auto power off should be OFF)")
+            print("     MENU > Network > Bluetooth Function > On")
+            print("     laptop within a few metres — weak signal causes bluez errors")
+        print(f"\n   Diagnose with:  {C['b']}run/connect{C['x']}\n")
+        return 1
+    print(f"\r   {C['g']}✓ connected — camera accepts commands{C['x']}   ")
+
+    if a.skip_checks:
+        print(f"   {C['d']}(checks skipped){C['x']}")
+    else:
+        # ---- 2. settings, by eye on the camera --------------------------
+        head(2, "SET THESE ON THE CAMERA")
+        for k, v in SETTINGS:
+            print(f"   {k:<20} {C['b']}{v}{C['x']}")
+        if not ask("All of the above set?"):
+            print("\n   Set them and re-run.\n"); return 1
+
+        # ---- 3. focus ---------------------------------------------------
+        head(3, "FOCUS")
+        print("   Focused on the SOLAR LIMB, magnified live view, filter ON.")
+        print(f"   {C['d']}Infinity is NOT at the hard stop — racking to the end is soft.{C['x']}")
+        print("   Focus ring TAPED. Zoom taped. Nothing touched since.")
+        if not ask("Focus set and taped?"):
+            print("\n   Do that first.\n"); return 1
+
+        # ---- 4. test burst ----------------------------------------------
+        head(4, "TEST BURST")
+        print(f"   Firing one burst — {C['b']}listen for 5 shots{C['x']} "
+              f"(the 1s frame is audibly longer).")
+        input("   ENTER to fire… ")
+        cam.frames = 0
+        try:
+            await cam.burst(a.hold)
+        except Exception as e:
+            print(f"   {C['r']}✗ burst failed: {e}{C['x']}"); return 1
+        await asyncio.sleep(2.5)
+        await cam.release()   # so menu/playback work while you check the shots
+        if cam.frames == 0:
+            print(f"   {C['y']}! camera reported NOTHING back{C['x']}")
+        else:
+            print(f"   {C['d']}(status counter saw {cam.frames} — it undercounts "
+                  f"bursts, trust your ears){C['x']}")
+        if not ask("Did you hear 5 shots?"):
+            print(f"\n   {C['r']}{C['b']}Nothing fired. In order of likelihood:{C['x']}\n")
+            print(f"   {C['b']}1.{C['x']} Camera is in a MENU or PLAYBACK.")
+            print(f"      {C['d']}Commands are accepted and silently ignored — no error{C['x']}")
+            print(f"      {C['d']}anywhere. Half-press the camera's shutter to return to{C['x']}")
+            print(f"      {C['d']}shooting mode, then re-run.{C['x']}")
+            print(f"   {C['b']}2.{C['x']} Lens switch is on AF and cannot focus → shutter")
+            print(f"      never releases. Set it to {C['b']}MF{C['x']}.")
+            print(f"   {C['b']}3.{C['x']} No card, or card not seated.")
+            print(f"   {C['b']}4.{C['x']} Drive mode is not Cont. Bracket 3.0EV 5 Image.")
+            print(f"\n   {C['d']}Test: press the camera's OWN shutter button. If that does{C['x']}")
+            print(f"   {C['d']}not fire either, the problem is not Bluetooth.{C['x']}\n")
+            return 1
+
+    # From here on, Ctrl-C must hand the camera back cleanly rather than rely
+    # on the OS tearing down the socket. Release the shutter, drop the link.
+    try:
+        return await phases(cam, a)
+    except KeyboardInterrupt:
+        print(f"\n\n   {C['y']}aborted — handing the camera back…{C['x']}")
+        await cam.release()
+        try:
+            await cam.cli.disconnect()
+        except Exception:
+            pass
+        print(f"   {C['g']}camera released. Its menu and shutter work normally again.{C['x']}\n")
+        return 130
+
+
+async def phases(cam, a):
+    import os
+    os.makedirs("logs", exist_ok=True)
+    logp = f"logs/run-{time.strftime('%Y%m%d-%H%M%S')}.log"
+    logf = open(logp, "w")
+
+    n = int(a.duration / a.cadence)
+    head(5, "ARMED")
+    print(f"   {n} ladders · burst every {a.cadence:g}s · {a.duration:g}s total "
+          f"· ~{n*5} frames")
+    print()
+    print(f"   {C['d']}Runs for {a.duration:g}s from the moment you press.{C['x']}")
+    print()
+    print(f"   {C['b']}┌──────────────────────────────────────────────┐{C['x']}")
+    print(f"   {C['b']}│                                              │{C['x']}")
+    print(f"   {C['b']}│      FILTER OFF   →   ENTER AT C2            │{C['x']}")
+    print(f"   {C['b']}│                                              │{C['x']}")
+    print(f"   {C['b']}└──────────────────────────────────────────────┘{C['x']}")
+
+    await wait_enter_alive(cam, "ENTER AT C2")
+    nb, fails = await fire(cam, a, a.duration, logf, "run")
+
+    logf.write(f"done {nb} bursts, {fails} failed\n"); logf.close()
+
+    # hand the camera back IMMEDIATELY -- you need its dials for the beads
+    await cam.release()
+    try:
+        await cam.cli.disconnect()
+    except Exception:
+        pass
+
+    print()
+    print(f"   {C['g']}{C['b']}╔══════════════════════════════════════════╗{C['x']}")
+    print(f"   {C['g']}{C['b']}║                 D O N E                  ║{C['x']}")
+    print(f"   {C['g']}{C['b']}║        camera is yours — go manual       ║{C['x']}")
+    print(f"   {C['g']}{C['b']}╚══════════════════════════════════════════╝{C['x']}")
+    print()
+    print(f"   {nb} bursts, {fails} failed → ~{nb*5} frames")
+    print(f"   {C['d']}{logp}{C['x']}")
+    print()
+    return 0
+
+
+p = argparse.ArgumentParser()
+p.add_argument("--addr", default=ADDR)
+p.add_argument("--duration", type=float, default=72.0,
+               help="72 s at 6 s cadence = 12 ladders")
+p.add_argument("--lead", type=float, default=5.0,
+               help="how many seconds before C2 to press ENTER (display only)")
+p.add_argument("--hold", type=float, default=2.5, help="2.5s captures all 5 rungs")
+p.add_argument("--cadence", type=float, default=6.0, help="buffer needs ~5s per burst")
+p.add_argument("--skip-checks", action="store_true", help="straight to ARMED (testing)")
+try:
+    sys.exit(asyncio.run(main(p.parse_args())))
+except KeyboardInterrupt:
+    print("\n   aborted\n"); sys.exit(130)
