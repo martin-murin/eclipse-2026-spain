@@ -49,9 +49,11 @@ import discfit
 
 INPUTS = frames.OUT / "merge" / "inputs"
 SHIFTS = frames.OUT / "merge" / "shifts.json"
-ENVCACHE = DEST_ENV = None  # set below
-DEST = frames.OUT / "merge"
-ENVCACHE = DEST / "envelope_linear.fit"    # re-pointed per rung-set in main()
+DEST = frames.OUT / "merge" / "linear"
+CACHE = frames.OUT / "merge" / "cache"
+# The envelope is the same image this script outputs, differing only by the
+# final normalisation -- it is a cache to skip a ~2 min rebuild, not a product.
+ENVCACHE = CACHE / "envelope.fit"          # re-pointed per rung-set in main()
 ORDER = ["ev-06", "ev-03", "ev+00", "ev+03", "ev+06"]
 ALL_RUNGS = list(ORDER)          # ORDER is narrowed by --rungs at runtime
 EXPOSURE = {"ev-06": 1/4000, "ev-03": 1/500, "ev+00": 1/60, "ev+03": 1/8, "ev+06": 1.0}
@@ -208,9 +210,10 @@ def main(argv):
             print(f"  {k:12} {v}")
         return 0
     DEST.mkdir(parents=True, exist_ok=True)
+    CACHE.mkdir(parents=True, exist_ok=True)
     global ENVCACHE
     if ORDER != ALL_RUNGS:
-        ENVCACHE = DEST / ("envelope_" + "-".join(ORDER) + ".fit")
+        ENVCACHE = CACHE / ("envelope_" + "-".join(ORDER) + ".fit")
 
     # Fit the lunar disc rather than trusting a constant. The centre was
     # hardcoded from an earlier set of stacks; when the stacking changed, the

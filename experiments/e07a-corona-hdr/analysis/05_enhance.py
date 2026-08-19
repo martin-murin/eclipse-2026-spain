@@ -84,6 +84,8 @@ import discfit
 import fitsio
 import frames
 
+DEST = frames.OUT / "merge" / "enhanced"
+
 DEFAULTS = dict(blend=0.5, soft=2.0, bg_order=1.0, nbin=700,
                 angle=12.0, clamp=1.5, min_conf=0.35, nr=1400, ntheta=2880,
                 mask_disc=1.0, smooth=15, rmin=1.02, rmax=0.0,
@@ -378,14 +380,28 @@ def main(argv):
     lo, hi = float(out.min()), float(np.percentile(out[out > 0], 99.99))
     out = np.clip(out / hi * 0.9, 0, 1).astype(np.float32)
 
-    tag = f"_{p['tag']}" if p["tag"] else ""
-    dst = src.with_name(src.stem + f"_{method}{tag}.fit")
+    # Name from the parameters that were actually varied, so a directory of
+    # outputs is readable without opening every sidecar. --tag overrides.
+    if p["tag"]:
+        name = f"corona_{method}_{p['tag']}"
+    else:
+        # values scaled to integers -- a literal "0.5" in a filename breaks
+        # Path.stem, which would truncate at the dot
+        bits = [f"b{p['blend'] * 100:.0f}"]          # blend 0.5 -> b50
+        if method == "pellett":
+            bits.insert(0, f"a{p['angle']:.0f}")     # angle 12  -> a12
+        if p["bg_order"] != 1:
+            bits.append(f"bg{int(p['bg_order'])}")
+        if p["soft"] != 2.0:
+            bits.append(f"s{p['soft'] * 10:.0f}")
+        name = f"corona_{method}_" + "_".join(bits)
+    dst = DEST / f"{name}.fit"
+    DEST.mkdir(parents=True, exist_ok=True)
     fitsio.write(dst, out)
     dst.with_suffix(".params.txt").write_text(
         f"source = {src}\n" + "\n".join(f"{k} = {v}" for k, v in p.items()) + "\n")
     if "--raw-field" in argv:
-        fitsio.write(src.with_name(src.stem + f"_{method}field{tag}.fit"),
-                     np.repeat(field[None], 3, axis=0))
+        fitsio.write(DEST / f"{name}_field.fit", np.repeat(field[None], 3, axis=0))
     print(f"\n  -> {dst.name}   range [{out.min():.4g}, {out.max():.4g}]")
     return 0
 
