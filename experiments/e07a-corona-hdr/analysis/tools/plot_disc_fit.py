@@ -36,7 +36,7 @@ import discfit
 import fitsio
 import frames
 
-RAYS = 720
+RAYS = discfit.RAYS
 OUT = frames.OUT / "disc-fit"
 LABEL = {1: "ev-06  1/4000", 2: "ev-03  1/500", 3: "ev+00  1/60",
          4: "ev+03  1/8", 5: "ev+06  1s"}

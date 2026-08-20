@@ -9,6 +9,8 @@ stacking -- without editing any code.
 from pathlib import Path
 import csv
 
+import constants
+
 # ---------------------------------------------------------------- locations
 
 EXPERIMENT = Path(__file__).resolve().parent.parent
@@ -24,15 +26,10 @@ EXPORT   = REPO / "export" / EXPERIMENT.name
 
 # ---------------------------------------------------------------- the bracket
 
-# Cont. Bracket 3.0 EV x 5 on a 1/60 base. The camera picks the nearest
-# available shutter speed, which is why these are not exact powers of two.
-RUNGS = [
-    ("-6", "1/4000"),
-    ("-3", "1/500"),
-    ("0",  "1/60"),
-    ("3",  "1/8"),
-    ("6",  "1s"),
-]
+# The bracket, from constants.py, which is generated from the claim registry,
+# which reads it out of the frames' own EXIF. Hardcoding it here would let the
+# ladder in code drift from the ladder that was actually shot.
+RUNGS = [(str(constants.EV_OFFSET[r]), constants.SHUTTER[r]) for r in constants.RUNGS]
 
 
 def rung_name(ev_offset):

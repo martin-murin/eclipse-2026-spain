@@ -161,10 +161,34 @@ the files:
 
 ---
 
+## Where the numbers come from
+
+`constants.py` is generated, not written. `python3 record/verify.py --update`
+rebuilds it from `record/claims.json`, whose ladder claims are extracted from
+the frames' own EXIF. It holds the bracket, the exposure time of each rung,
+the reference frame of each rung, the frame counts kept after exclusions, and
+the capture settings.
+
+`frames.py`, `03_shifts.py` and `04_merge.py` import from it rather than
+restating the ladder. The exposure times are what scale each rung into common
+units in the merge, so a typo would be a silent photometric error rather than
+a crash.
+
+`record/verify.py` regenerates the file and compares it against what is on
+disk; a hand edit fails verification. Anything that is a judgement rather than
+a measurement — `REF` in `04_merge.py`, the rejection settings, the enhancement
+defaults — stays in the script that uses it and is not generated.
+
+`capture/eclipse` is mode 555. It ran during totality; its contents are the
+record of what the camera was told to do.
+
+---
+
 ## Libraries and tools
 
 | | |
 |---|---|
+| `constants.py` | generated from the claim registry — the ladder, exposures, references |
 | `frames.py` | paths, the bracket definition, manifest selection |
 | `siril.py` | the Siril adapter — commands over stdin |
 | `align.py` | measure and apply a translation |

@@ -53,13 +53,14 @@ import sys
 import numpy as np
 
 import align
+import constants
 import fitsio
 import frames
 
 MERGE = frames.OUT / "merge"
 INPUTS = MERGE / "inputs"
 SHIFTS = MERGE / "shifts.json"
-ORDER = ["ev-06", "ev-03", "ev+00", "ev+03", "ev+06"]
+ORDER = list(constants.RUNGS)          # generated from the claim registry
 CROP = 1024        # only used by the --from-siril recovery
 
 

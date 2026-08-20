@@ -43,6 +43,7 @@ import json
 import numpy as np
 from scipy.ndimage import map_coordinates, uniform_filter1d
 
+import constants
 import fitsio
 import frames
 import discfit
@@ -54,11 +55,16 @@ CACHE = frames.OUT / "merge" / "cache"
 # The envelope is the same image this script outputs, differing only by the
 # final normalisation -- it is a cache to skip a ~2 min rebuild, not a product.
 ENVCACHE = CACHE / "envelope.fit"          # re-pointed per rung-set in main()
-ORDER = ["ev-06", "ev-03", "ev+00", "ev+03", "ev+06"]
+# The ladder and its exposure times come from constants.py, which is generated
+# from the claim registry, which reads them out of the frames' EXIF. These
+# numbers scale every rung into common units, so a typo here would be a
+# silent photometric error rather than a crash -- worth not typing them.
+ORDER = list(constants.RUNGS)
 ALL_RUNGS = list(ORDER)          # ORDER is narrowed by --rungs at runtime
-EXPOSURE = {"ev-06": 1/4000, "ev-03": 1/500, "ev+00": 1/60, "ev+03": 1/8, "ev+06": 1.0}
+EXPOSURE = dict(constants.SHUTTER_S)
 REF = "ev+00"          # trusted rung for the saturation comparison: 8 frames,
-                      # best behaved, and the registration reference
+                      # best behaved, and the registration reference.
+                      # A judgement, not a measurement -- hence not generated.
 EPS = 1e-7
 
 DEFAULTS = dict(cx=0.0, cy=0.0, rdisc=0.0,
