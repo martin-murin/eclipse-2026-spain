@@ -157,7 +157,7 @@ the files:
 - **`exclude`** — drops a frame from masters, stacking and merging at once
 - **`reference`** — the frame each rung is aligned against, exactly one per rung
 
-`record/verify/check_manifest.py` validates both.
+`record/checks/manifest.py` validates both.
 
 ---
 

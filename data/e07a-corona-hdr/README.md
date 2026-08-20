@@ -40,7 +40,7 @@ or **by `ev_offset`** to stack the 12 frames at each exposure (5 results).
 One row per frame, 22 columns, in three groups.
 
 **Measured** — read from the file, and verified against it by
-`record/verify/check_manifest.py`:
+`record/checks/manifest.py`:
 
 | | |
 |---|---|
@@ -71,7 +71,7 @@ and they are the part of this dataset that could not be reconstructed:
 | `reference` | true = the frame the rung was aligned against. Exactly one per rung, chosen by eye as the sharpest. This matters: an arbitrary choice produced a visible ring artefact in the merged result on two rungs |
 | `exclude_reason` `notes` | free text |
 
-`check_manifest.py` validates the measured columns against EXIF, and checks the
+`checks/manifest.py` validates the measured columns against EXIF, and checks the
 chosen ones for self-consistency — one reference per rung, references on lights
 only, never both reference and excluded, booleans spelled `true`/`false`.
 
@@ -118,7 +118,7 @@ The RAWs are the data and are never touched.
 ## Verifying
 
 ```
-python3 record/verify/check_manifest.py data/e07a-corona-hdr
+python3 record/checks/manifest.py data/e07a-corona-hdr
 ```
 
 Checks every listed file exists, sizes match, EXIF matches the manifest, and no

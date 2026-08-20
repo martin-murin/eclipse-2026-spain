@@ -37,10 +37,11 @@ import numpy as np
 import align
 import fitsio
 import frames
+import constants
 import siril
 
 DEST_ROOT = frames.OUT
-REJECT = "rej 3 3"
+REJECT = constants.REJECT          # see D03
 
 # -nonorm, NOT -norm=addscale. Normalisation rescales the frames of a sequence
 # to its reference frame, so each rung ends up on its own arbitrary scale --

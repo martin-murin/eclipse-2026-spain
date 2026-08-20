@@ -54,6 +54,10 @@ FRAMES_KEPT = {
     'ev+06': 7,
 }
 
+# stacking: a chosen value, not a measured one -- set by D03,
+# which says plainly that it is Siril's default and untested
+REJECT = 'rej 3 3'
+
 # capture settings, from EXIF
 APERTURE = 8.0
 ISO = 400

@@ -35,10 +35,13 @@ WHY THE BIAS IS UNUSED
 import shutil
 import sys
 
+import constants
 import frames
 import siril
 
-REJECT = "rej 3 3"          # winsorized sigma clipping, low 3 / high 3
+# Winsorized sigma clipping, low 3 / high 3 -- Siril's default, adopted rather
+# than chosen. D03 records that, and is where the value lives.
+REJECT = constants.REJECT
 
 
 def stack_simple(name, files, out_name, expect):

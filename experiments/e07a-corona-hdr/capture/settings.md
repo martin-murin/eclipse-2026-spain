@@ -1,7 +1,7 @@
 # Capture settings — corona HDR
 
 The configuration used for the totality run. Values marked * are also in the
-EXIF of every frame and are verified by `record/verify/check_manifest.py`.
+EXIF of every frame and are verified by `record/checks/manifest.py`.
 
 ## Camera — Sony ILCE-7RM3 *
 

@@ -66,5 +66,5 @@ The RAWs are the data and are never touched.
 ## Verifying
 
 ```
-python3 record/verify/check_manifest.py data/e07b-beads-a7r3
+python3 record/checks/manifest.py data/e07b-beads-a7r3
 ```
