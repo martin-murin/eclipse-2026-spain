@@ -164,20 +164,26 @@ the files:
 ## Where the numbers come from
 
 `constants.py` is generated, not written. `python3 record/verify.py --update`
-rebuilds it from `record/claims.json`, whose ladder claims are extracted from
-the frames' own EXIF. It holds the bracket, the exposure time of each rung,
-the reference frame of each rung, the frame counts kept after exclusions, and
-the capture settings.
+rebuilds it from `record/claims.json`. Two kinds of value reach it:
 
-`frames.py`, `03_shifts.py` and `04_merge.py` import from it rather than
-restating the ladder. The exposure times are what scale each rung into common
-units in the merge, so a typo would be a silent photometric error rather than
-a crash.
+- **Extracted from the frames** — the bracket, each rung's exposure time,
+  each rung's reference frame, the counts kept after exclusions, and the
+  capture settings. These come from the manifest's EXIF columns, so the ladder
+  in code cannot drift from the ladder that was shot.
+- **Set by a decision** — `REJECT`, the stacking rejection, which D03 defines
+  in its `sets:` block. A decision that fixes a constant is where that constant
+  lives, so the code using it points back at the reasoning for it.
+
+`frames.py`, `01_masters.py`, `02_stack.py`, `03_shifts.py` and `04_merge.py`
+import from it rather than restating anything. The exposure times are what
+scale each rung into common units in the merge, so a typo there would be a
+silent photometric error rather than a crash.
 
 `record/verify.py` regenerates the file and compares it against what is on
-disk; a hand edit fails verification. Anything that is a judgement rather than
-a measurement — `REF` in `04_merge.py`, the rejection settings, the enhancement
-defaults — stays in the script that uses it and is not generated.
+disk; a hand edit fails verification. What is *not* generated is anything that
+is a judgement made in the course of the analysis and never written down as a
+decision — `REF` in `04_merge.py`, the enhancement defaults. Those stay in the
+script that uses them.
 
 `capture/eclipse` is mode 555. It ran during totality; its contents are the
 record of what the camera was told to do.
