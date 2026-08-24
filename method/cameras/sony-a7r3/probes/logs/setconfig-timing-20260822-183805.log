@@ -1,0 +1,78 @@
+# probe    setconfig-timing
+# started  2026-08-22T18:38:05+02:00
+# gphoto2  gphoto2 2.5.28
+# camera   Sony Alpha-A7r III (PC Control) usb:006,007 
+# repeats  6 per property
+# rig      1/60  f/8  ISO 400
+
+found the camera in:
+  shutterspeed   1/40
+  f-number       f/8
+  iso            1250
+restored to the rig configuration before measuring:
+  shutterspeed   1/60
+  f-number       f/8
+  iso            400
+
+--- shutterspeed   '1/60' <-> '1/500'
+   1  1/500                   2.605 s
+   2  1/60                    2.406 s
+   3  1/500                   2.404 s
+   4  1/60                    2.622 s
+   5  1/500                   2.636 s
+   6  1/60                    2.410 s
+  median 2.50725 s
+
+--- f-number   'f/64' <-> 'f/2'
+   1  f/2                     6.293 s
+   2  f/64                   14.953 s
+   3  f/2                    13.911 s
+   4  f/64                   13.948 s
+   5  f/2                    14.115 s
+   6  f/64                   15.006 s
+  median 14.0318 s
+
+--- iso   '400' <-> '800'
+   1  800                     2.422 s
+   2  400                     2.452 s
+   3  800                     2.431 s
+   4  400                     2.432 s
+   5  800                     2.425 s
+   6  400                     2.252 s
+  median 2.42826 s
+
+--- imagequality   'Standard' <-> 'Fine'
+   1  Fine                    0.550 s
+   2  Standard                0.592 s
+   3  Fine                    0.425 s
+   4  Standard                0.748 s
+   5  Fine                    0.646 s
+   6  Standard                0.594 s
+  median 0.592712 s
+
+--- shutterspeed + f-number + iso, one invocation
+   1  1/500      f/2      800    17.949 s
+   2  1/60       f/64     400    18.054 s
+   3  1/500      f/2      800    18.915 s
+   4  1/60       f/64     400    20.135 s
+   5  1/500      f/2      800    19.680 s
+   6  1/60       f/64     400    19.333 s
+  median 19.1242 s
+
+restored to the rig configuration:
+  shutterspeed   1/60
+  f-number       f/8
+  iso            400
+
+= RESULT =
+setconfig.repeats = 6
+setconfig.shutterspeed_median_s = 2.50725
+setconfig.shutterspeed_pair = 1/60<->1/500
+setconfig.aperture_median_s = 14.0318
+setconfig.aperture_pair = f/64<->f/2
+setconfig.iso_median_s = 2.42826
+setconfig.iso_pair = 400<->800
+setconfig.control_median_s = 0.592712
+setconfig.control_pair = Standard<->Fine
+setconfig.exposure_triple_median_s = 19.1242
+setconfig.exposure_triple_pair = all three, one call

@@ -1,0 +1,21 @@
+# probe    usb-aperture-vs-zoom
+# started  2026-08-23T14:51:45+02:00
+# gphoto2  gphoto2 2.5.28
+# camera   Sony Alpha-A7r III (PC Control) usb:006,008 
+
+--- at 150 mm (widest end)
+  focallength reported : (not exposed)
+  f-number current     : f/8
+  f-number widest      : f/1
+  f-number choices     : f/1 f/1.1 f/1.2 f/1.4 f/1.6 f/1.8 f/2 f/2.2 f/2.5 f/2.8 f/3.2 f/3.5 f/4 f/4.5 f/5 f/5.6 f/6.3 f/7.1 f/8 f/9 f/10 f/11 f/13 f/14 f/16 f/18 f/20 f/22 f/25 f/29 f/32 f/36 f/42 f/45 f/50 f/57 f/64 
+
+--- at 500 mm (long end)
+  focallength reported : (not exposed)
+  f-number current     : f/8
+  f-number widest      : f/1
+  f-number choices     : f/1 f/1.1 f/1.2 f/1.4 f/1.6 f/1.8 f/2 f/2.2 f/2.5 f/2.8 f/3.2 f/3.5 f/4 f/4.5 f/5 f/5.6 f/6.3 f/7.1 f/8 f/9 f/10 f/11 f/13 f/14 f/16 f/18 f/20 f/22 f/25 f/29 f/32 f/36 f/42 f/45 f/50 f/57 f/64 
+
+= RESULT =
+lens.widest_aperture_at_150mm = 1
+lens.widest_aperture_at_500mm = 1
+lens.aperture_list_tracks_zoom = false

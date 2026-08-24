@@ -9,6 +9,11 @@
 # rebuilt by running the numbered steps).
 
 # ─── working directories: entirely regenerable ───────────────────────────────
+# Where things are tried. Nothing here is ever committed: a script leaves
+# scratch/ by becoming what ran (capture/), a tool (method/), or a probe --
+# and anything else is deleted, with its conclusion kept as a finding.
+scratch/
+
 # Intermediate FITS, aligned frames, stacks, merges, previews, Siril scratch.
 # 59 GB at the time of writing. `analysis/01..04` rebuilds all of it.
 out/

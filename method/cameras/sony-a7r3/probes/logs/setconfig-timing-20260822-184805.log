@@ -1,0 +1,64 @@
+# probe    setconfig-timing
+# started  2026-08-22T18:48:05+02:00
+# gphoto2  gphoto2 2.5.28
+# camera   Sony Alpha-A7r III (PC Control) usb:006,007 
+# repeats  3
+
+found the camera in:
+  shutterspeed   1/60
+  f-number       f/5
+  iso            400
+restored before measuring:
+  shutterspeed   1/60
+  f-number       f/8
+  iso            400
+
+--- shutterspeed
+   1   1.184 s
+   2   2.451 s
+   3   2.433 s
+  median 2.433483467 s
+
+--- f-number
+   1   2.653 s
+   2   2.413 s
+   3   2.406 s
+  median 2.412660915 s
+
+--- iso
+   1   2.457 s
+   2   2.424 s
+   3   2.206 s
+  median 2.423860350 s
+
+--- imagequality
+   1   0.773 s
+   2   0.604 s
+   3   0.406 s
+  median .604132318 s
+
+--- shutter + iso
+   1   4.511 s
+   2   4.970 s
+   3   5.099 s
+  median 4.969678738 s
+
+--- shutter + f + iso
+   1   7.380 s
+   2   7.370 s
+   3   7.375 s
+  median 7.374717679 s
+
+restored after measuring:
+  shutterspeed   1/60
+  f-number       f/8
+  iso            400
+
+= RESULT =
+setconfig.repeats = 3
+setconfig.shutterspeed_median_s = 2.433483467
+setconfig.aperture_median_s = 2.412660915
+setconfig.iso_median_s = 2.423860350
+setconfig.control_median_s = .604132318
+setconfig.two_median_s = 4.969678738
+setconfig.three_median_s = 7.374717679

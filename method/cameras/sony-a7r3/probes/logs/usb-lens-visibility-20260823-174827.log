@@ -1,0 +1,26 @@
+# probe    usb-lens-visibility
+# started  2026-08-23T17:48:27+02:00
+# gphoto2  gphoto2 2.5.28
+# camera   Sony Alpha-A7r III (PC Control) usb:006,009 
+
+--- properties that move on their own (discounted): 0
+
+--- after: Flip the lens AF/MF switch to the other position
+    changed: /main/other/d235
+    changed: /main/other/d236
+
+--- after: Flip the lens VC (stabilisation) switch
+    nothing changed
+
+--- after: Zoom the lens from one end to the other
+    nothing changed
+
+--- after: Move the focus limiter switch
+    nothing changed
+
+= RESULT =
+lens.afmf_switch_visible = true
+lens.vc_switch_visible = false
+lens.zoom_position_visible = false
+lens.focus_limiter_visible = false
+lens.noisy_properties = 0

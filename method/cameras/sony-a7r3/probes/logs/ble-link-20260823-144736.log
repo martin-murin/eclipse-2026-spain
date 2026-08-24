@@ -1,0 +1,13 @@
+# probe    ble-link
+# started  2026-08-23T14:47:36
+# camera   BLE 74:7A:90:0B:FE:5E
+
+advertising  74:7A:90:0B:FE:5E  ILCE-7RM3  rssi=-46
+layer 4 probed with a half-press; 0 status notification(s)
+
+= RESULT =
+ble.adapter_present = true
+ble.camera_advertising = true
+ble.os_bonded = true
+ble.camera_accepts_us = false
+ble.proof = half-press

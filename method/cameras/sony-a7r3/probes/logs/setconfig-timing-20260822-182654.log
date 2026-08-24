@@ -1,0 +1,51 @@
+# probe    setconfig-timing
+# started  2026-08-22T18:26:54+02:00
+# gphoto2  gphoto2 2.5.28
+# camera   Sony Alpha-A7r III (PC Control) usb:006,007 
+# repeats  8 per property
+
+--- shutterspeed   '30' <-> '1/40'
+   1  1/40                    3.243 s
+   2  30                      3.868 s
+   3  1/40                    2.838 s
+   4  30                      4.106 s
+   5  1/40                    2.864 s
+   6  30                      3.229 s
+   7  1/40                    2.667 s
+   8  30                      4.060 s
+  median 3.2363 s
+
+--- f-number   'f/1' <-> 'f/8'
+   1  f/8                     0.381 s
+   2  f/1                     6.519 s
+   3  f/8                     3.004 s
+   4  f/1                     7.107 s
+   5  f/8                     3.199 s
+   6  f/1                     6.859 s
+   7  f/8                     3.238 s
+   8  f/1                     6.654 s
+  median 4.87869 s
+
+--- iso   'Auto ISO' <-> '50 Multi Frame Noise Reduction'
+   1  50 Multi Frame Noise Reduction 78.593 s
+   2  Auto ISO                0.123 s
+   3  50 Multi Frame Noise Reduction 78.422 s
+   4  Auto ISO               23.015 s
+   5  50 Multi Frame Noise Reduction 79.601 s
+   6  Auto ISO               24.226 s
+   7  50 Multi Frame Noise Reduction 78.936 s
+   8  Auto ISO               23.787 s
+  median 51.3242 s
+
+--- imagequality   'Standard' <-> 'RAW'
+   1  RAW                     0.560 s
+   2  Standard                0.570 s
+   3  RAW                     0.572 s
+   4  Standard                0.577 s
+   5  RAW                     0.569 s
+   6  Standard                0.560 s
+   7  RAW                     0.558 s
+   8  Standard                0.564 s
+  median 0.566796 s
+
+--- shutterspeed + f-number + iso, one invocation

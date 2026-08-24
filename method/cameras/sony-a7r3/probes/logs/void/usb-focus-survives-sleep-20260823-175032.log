@@ -1,0 +1,21 @@
+# probe    usb-focus-survives-sleep
+# started  2026-08-23T17:50:32+02:00
+# camera   Sony Alpha-A7r III (PC Control) usb:006,009 
+# wait     180s
+# python   /home/martin/miniconda3/bin/python
+
+New file is in location /capt0000.jpg on the camera
+Saving file as /home/martin/astro/eclipse-2026-spain/scratch/focus-sleep-20260823-175032/before.jpg
+Deleting file /capt0000.jpg on the camera
+New file is in location /capt0000.jpg on the camera
+Saving file as /home/martin/astro/eclipse-2026-spain/scratch/focus-sleep-20260823-175032/after.jpg
+Deleting file /capt0000.jpg on the camera
+before.jpg	84.00
+after.jpg	128.41
+
+= RESULT =
+focus.sharpness_before = 84.00
+focus.sharpness_after = 128.41
+focus.sharpness_ratio = 1.5287
+focus.changed_over_sleep = true
+focus.sleep_wait_s = 180

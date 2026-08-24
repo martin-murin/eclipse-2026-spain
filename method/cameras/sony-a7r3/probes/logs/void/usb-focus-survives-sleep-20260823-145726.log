@@ -1,0 +1,9 @@
+# probe    usb-focus-survives-sleep
+# started  2026-08-23T14:57:26+02:00
+# camera   Sony Alpha-A7r III (PC Control) usb:006,008 
+# wait     180s
+# python   /home/martin/miniconda3/bin/python
+
+New file is in location /capt0000.jpg on the camera
+Saving file as /home/martin/astro/eclipse-2026-spain/scratch/focus-sleep-20260823-145726/before.jpg
+Deleting file /capt0000.jpg on the camera

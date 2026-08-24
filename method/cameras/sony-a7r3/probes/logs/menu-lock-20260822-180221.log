@@ -1,0 +1,19 @@
+# probe    menu-lock
+# started  2026-08-22T18:02:21
+# operator martin
+# camera   BLE 74:7A:90:0B:FE:5E
+#
+# Answers below are the operator's observation of the camera body.
+# This probe attests; it does not measure.
+
+A  menu opened while connected, idle .... True
+B  fired while the menu was open ........ False
+C  fired with the menu closed (control) . True
+D  menu opened after disconnect ......... True
+
+= RESULT =
+menu.opens_while_ble_connected = true
+menu.fires_while_menu_open = false
+menu.control_shot_fired = true
+menu.opens_after_disconnect = true
+menu.attested_by = martin

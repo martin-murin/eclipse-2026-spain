@@ -1,0 +1,51 @@
+# probe    capture-timing
+# started  2026-08-22T19:00:36+02:00
+# gphoto2  gphoto2 2.5.28
+# camera   Sony Alpha-A7r III (PC Control) usb:005,005 
+# frames   6 per mode
+# dest     scratch/capture-timing-20260822-190036
+
+camera set to:
+  shutterspeed   1/60
+  f-number       f/8
+  iso            400
+  imagequality   RAW
+
+--- mode 1: --trigger-capture  (fires, does not download)
+  frame  1   0.160 s
+  frame  2   0.128 s
+  frame  3   0.178 s
+  frame  4   0.124 s
+  frame  5   0.183 s
+  frame  6   0.132 s
+  triggered 6, retrievable afterwards: 0
+
+--- mode 2: --capture-image-and-download
+New file is in location /capt0000.arw on the camera
+Saving file as /home/martin/astro/eclipse-2026-spain/scratch/capture-timing-20260822-190036/download/capt0000-1.arw
+Deleting file /capt0000.arw on the camera
+  frame  1   2.737 s
+New file is in location /capt0000.arw on the camera
+File /home/martin/astro/eclipse-2026-spain/scratch/capture-timing-20260822-190036/download/capt0000-1.arw exists. Overwrite? [y|n] ERROR: Could not get image.
+  frame  2   4.307 s
+New file is in location /capt0000.arw on the camera
+File /home/martin/astro/eclipse-2026-spain/scratch/capture-timing-20260822-190036/download/capt0000-1.arw exists. Overwrite? [y|n] ERROR: Could not get image.
+  frame  3   4.466 s
+New file is in location /capt0000.arw on the camera
+File /home/martin/astro/eclipse-2026-spain/scratch/capture-timing-20260822-190036/download/capt0000-1.arw exists. Overwrite? [y|n] ERROR: Could not get image.
+  frame  4   4.268 s
+New file is in location /capt0000.arw on the camera
+File /home/martin/astro/eclipse-2026-spain/scratch/capture-timing-20260822-190036/download/capt0000-1.arw exists. Overwrite? [y|n] ERROR: Could not get image.
+  frame  5   4.350 s
+New file is in location /capt0000.arw on the camera
+File /home/martin/astro/eclipse-2026-spain/scratch/capture-timing-20260822-190036/download/capt0000-1.arw exists. Overwrite? [y|n] ERROR: Could not get image.
+  frame  6   4.240 s
+  requested 6, landed on disk: 1  (82M)
+
+= RESULT =
+capture.frames_requested = 6
+capture.trigger_only_retrieved = 0
+capture.download_landed = 1
+capture.trigger_median_s = 0.146171
+capture.download_median_s = 4.2871
+capture.download_bytes = 85283840
