@@ -109,6 +109,7 @@ def parse(argv):
             p[k] = float(argv[argv.index(f) + 1])
     p["tag"] = argv[argv.index("--tag") + 1] if "--tag" in argv else ""
     p["envelope"] = argv[argv.index("--envelope") + 1] if "--envelope" in argv else "merge"
+    p["measured"] = "--measured-ratios" in argv
     return p
 
 
@@ -172,11 +173,69 @@ def load_shifts():
     return json.loads(SHIFTS.read_text())["shifts_dy_dx"]
 
 
+def measured_ratios(data, p):
+    """Exposure ratios measured from the frames instead of taken from EXIF.
+
+    Mitsunaga & Nayar (1999) solve for exposure ratios along with the response
+    curve, on the grounds that nominal values are not reliable enough to merge
+    on. This is the same idea reduced to its simplest form: each adjacent pair
+    overlaps over a wide range of levels, so the ratio between them can be read
+    off directly, and chaining the pairs gives every rung a scale relative to
+    the reference.
+
+    Measured in a band chosen to avoid both ends of the trouble: well above the
+    faster rung's noise, and well below the slower rung's rollover. What comes
+    out is not necessarily the shutter ratio -- stack rejection bias, residual
+    background and sub-pixel misalignment all land in the same number -- which
+    is exactly why it is worth comparing against nominal rather than assuming
+    either is right.
+    """
+    lvl = {r: data[r].mean(axis=0) for r in ORDER}
+    sky, sig = {}, {}
+    for r in ORDER:
+        patch = lvl[r][100:1000, 100:1000]
+        sky[r], sig[r] = float(np.median(patch)), float(patch.std())
+    ceiling = {r: 0.5 * float(np.percentile(lvl[r], 99.999)) for r in ORDER}
+
+    pair = {}
+    for a, b in zip(ORDER, ORDER[1:]):
+        x = lvl[a] - sky[a]
+        y = lvl[b] - sky[b]
+        m = (x > 30 * sig[a]) & (x < ceiling[a]) & (y > 30 * sig[b]) & (y < ceiling[b])
+        if m.sum() < 5000:
+            print(f"    {a}->{b}: only {m.sum()} usable px, falling back to nominal")
+            pair[(a, b)] = EXPOSURE[b] / EXPOSURE[a]
+            continue
+        pair[(a, b)] = float(np.median(y[m] / x[m]))
+        nom = EXPOSURE[b] / EXPOSURE[a]
+        print(f"    {a} -> {b}  measured {pair[(a,b)]:6.3f}  nominal {nom:6.3f}  "
+              f"({100*(pair[(a,b)]/nom - 1):+.1f}%)  {m.sum()} px")
+
+    # chain outward from the reference so REF keeps its nominal exposure
+    scale = {REF: EXPOSURE[REF]}
+    i = ORDER.index(REF)
+    for k in range(i, 0, -1):
+        scale[ORDER[k-1]] = scale[ORDER[k]] / pair[(ORDER[k-1], ORDER[k])]
+    for k in range(i, len(ORDER) - 1):
+        scale[ORDER[k+1]] = scale[ORDER[k]] * pair[(ORDER[k], ORDER[k+1])]
+    print("    effective exposure used:")
+    for r in ORDER:
+        print(f"      {r:7} {scale[r]:.7f}  (nominal {EXPOSURE[r]:.7f}, "
+              f"{100*(scale[r]/EXPOSURE[r]-1):+.1f}%)")
+    return scale
+
+
 def build_envelope(p):
     """Exposure-weighted linear merge -- the brightness the detail rides on."""
     print("  building envelope")
     shifts = load_shifts()
     data = {r: load_rung(r, shifts) for r in ORDER}
+    # EXP is what every rung is divided by to reach a common photometric scale.
+    # Nominal by default; --measured-ratios reads it off the overlaps instead.
+    EXP = dict(EXPOSURE)
+    if p["measured"]:
+        print("  exposure ratios: MEASURED from the overlaps")
+        EXP = measured_ratios(data, p)
     lims = saturation_limits(data, p)
     num = den = None
     for r in ORDER:
@@ -186,8 +245,8 @@ def build_envelope(p):
         lo, hi = sky + p["low_sigma"] * sig, lims[r]
         w = (np.clip((g - lo) / max(0.15 * (hi - lo), 1e-12), 0, 1)
              * np.clip((hi - g) / max(0.25 * (hi - lo), 1e-12), 0, 1)
-             * EXPOSURE[r]).astype(np.float32)[None, :, :]
-        c = (d / EXPOSURE[r]) * w
+             * EXP[r]).astype(np.float32)[None, :, :]
+        c = (d / EXP[r]) * w
         num = c if num is None else num + c
         den = w if den is None else den + w
         print(f"    {r:7} {(w[0] > 0).mean():6.1%} of pixels contribute")
@@ -200,7 +259,7 @@ def build_envelope(p):
         print(f"    fallback: {empty.mean():.2%} of pixels had no rung above the "
               f"noise floor -- taking the longest exposure there")
         long = data[ORDER[-1]]
-        num[:, empty] = long[:, empty] / EXPOSURE[ORDER[-1]]
+        num[:, empty] = long[:, empty] / EXP[ORDER[-1]]
         den[:, empty] = 1.0
     out = (num / np.maximum(den, 1e-12)).astype(np.float32)
     fitsio.write(ENVCACHE, out)
@@ -228,8 +287,8 @@ def main(argv):
     # wrong result that looks like a right one, escapable only by remembering
     # --rebuild-env.
     global ENVCACHE
-    key = "-".join(ORDER)
-    if (ORDER != ALL_RUNGS or p["sat"] != DEFAULTS["sat"]
+    key = "-".join(ORDER) + ("_measured" if p["measured"] else "")
+    if (p["measured"] or ORDER != ALL_RUNGS or p["sat"] != DEFAULTS["sat"]
             or p["low_sigma"] != DEFAULTS["low_sigma"]):
         if p["sat"] != DEFAULTS["sat"] or p["low_sigma"] != DEFAULTS["low_sigma"]:
             key += f"_sat{p['sat']:g}_lo{p['low_sigma']:g}"
