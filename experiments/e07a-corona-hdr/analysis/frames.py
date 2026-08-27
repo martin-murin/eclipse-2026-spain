@@ -18,10 +18,19 @@ REPO       = EXPERIMENT.parent.parent
 DATA       = EXPERIMENT / "data"          # symlink to ../../data/<experiment>
 MANIFEST   = DATA / "MANIFEST.csv"
 
+# out/ is ordered by processing stage, and the boundary that matters is between
+# MERGED and ENHANCED: everything up to and including a merge is photometrically
+# linear, and an enhancement applies a spatially varying gain, so it is not.
 OUT      = EXPERIMENT / "out"
-SCRATCH  = OUT / "scratch"                # regenerable, large, delete freely
+SCRATCH  = OUT / "scratch"                # Siril working dirs -- delete freely
 MASTERS  = OUT / "masters"                # master dark / flat / bias
-STACKS   = OUT / "stacks"                 # one linear FITS per rung -- the deliverable
+SINGLE   = OUT / "single"                 # individual calibrated frames, linear
+STACKS   = OUT / "stacked"                # one FITS per rung, linear
+MERGED   = OUT / "merged"                 # rung combinations, linear
+ENHANCED = OUT / "enhanced"               # NOT linear -- gain varies per pixel
+PREVIEW  = OUT / "preview"                # JPEGs, for browsing only
+FINAL    = OUT / "final"                  # editing space: stretch and GIMP
+SHIFTS   = OUT / "shifts.json"            # cross-rung alignment
 EXPORT   = REPO / "export" / EXPERIMENT.name
 
 # ---------------------------------------------------------------- the bracket

@@ -50,6 +50,7 @@ hand if a measurement ever looks wrong.
 import json
 import sys
 
+from pathlib import Path
 import numpy as np
 
 import align
@@ -57,9 +58,8 @@ import constants
 import fitsio
 import frames
 
-MERGE = frames.OUT / "merge"
-INPUTS = MERGE / "inputs"
-SHIFTS = MERGE / "shifts.json"
+INPUTS = frames.STACKS
+SHIFTS = frames.SHIFTS
 ORDER = list(constants.RUNGS)          # generated from the claim registry
 CROP = 1024        # only used by the --from-siril recovery
 
@@ -128,7 +128,7 @@ def adopt_from_siril(argv):
     print("  recovering the shifts Siril applied\n")
     print(f"  {'rung':7} {'dy':>5} {'dx':>5}   from")
     for i, r in enumerate(ORDER, 1):
-        src = INPUTS / f"{r}_linear.fit"
+        src = INPUTS / f"{r}.fit"
         reg = align / f"r_light_{i:05d}.fit"
         if not reg.exists():
             raise SystemExit(f"  missing {reg} -- do the Siril registration first")
@@ -139,7 +139,7 @@ def adopt_from_siril(argv):
         out[r] = [dy, dx]
         print(f"  {r:7} {dy:+5d} {dx:+5d}   {reg.name}")
 
-    MERGE.mkdir(parents=True, exist_ok=True)
+    SHIFTS.parent.mkdir(parents=True, exist_ok=True)
     SHIFTS.write_text(json.dumps(
         {"source": "siril image pattern alignment (manual selection)",
          "recovered_by": "phase correlation of each r_light_ against its input",
@@ -151,8 +151,17 @@ def adopt_from_siril(argv):
 def main(argv):
     if "--from-siril" in argv:
         return adopt_from_siril(argv)
+    # --inputs/--shifts make this usable on any set of five rung images, not
+    # only the stacks: a single burst calibrated frame-by-frame is the same
+    # problem, and burst 1 has to be aligned on its own because it was taken
+    # 68 s before the last burst and the Moon has moved since (F03).
+    global INPUTS, SHIFTS
+    if "--inputs" in argv:
+        INPUTS = Path(argv[argv.index("--inputs") + 1]).resolve()
+    if "--shifts" in argv:
+        SHIFTS = Path(argv[argv.index("--shifts") + 1]).resolve()
     ref_name = argv[argv.index("--ref") + 1] if "--ref" in argv else "ev+00"
-    src = {r: INPUTS / f"{r}_linear.fit" for r in ORDER}
+    src = {r: INPUTS / f"{r}.fit" for r in ORDER}
     missing = [r for r in ORDER if not src[r].exists()]
     if missing:
         raise SystemExit(f"  missing {missing} in {INPUTS}")
@@ -186,7 +195,7 @@ def main(argv):
     if "--check" in argv:
         return check(out)
 
-    MERGE.mkdir(parents=True, exist_ok=True)
+    SHIFTS.parent.mkdir(parents=True, exist_ok=True)
     SHIFTS.write_text(json.dumps(
         {"source": "cross-correlation, centred quarter-frame selection",
          "reference": ref_name, "shifts_dy_dx": out}, indent=2) + "\n")
@@ -204,7 +213,7 @@ def check(mine):
         s = align / f"r_light_{i:05d}.fit"
         if not s.exists():
             print(f"  {r:7} (no {s.name})"); continue
-        a = fitsio.read(INPUTS / f"{r}_linear.fit")[0].mean(axis=0).astype(np.float32)
+        a = fitsio.read(INPUTS / f"{r}.fit")[0].mean(axis=0).astype(np.float32)
         b = fitsio.read(s)[0].mean(axis=0).astype(np.float32)
         sl = window(b)
         # what shift did Siril apply? measure the original against its output

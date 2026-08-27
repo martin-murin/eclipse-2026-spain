@@ -5,7 +5,7 @@
     python3 analysis/02_stack.py ev+00           one
     python3 analysis/02_stack.py --keep          keep the scratch frames
 
-Writes out/stack-<rung>/<rung>_linear.fit -- linear, 32-bit, colour, ready for
+Writes out/stacked/<rung>.fit -- linear, 32-bit, colour, ready for
 03_shifts.py and 04_merge.py.
 
 WHAT REPLACED THE MANUAL STEP
@@ -127,7 +127,7 @@ def align_and_stack(rung, files, work, dest, ref_i=None):
                     cwd=work, log=f"{rung}-stack.log")
     siril.expect_stacked(out, len(files))
     dest.mkdir(parents=True, exist_ok=True)
-    shutil.move(str(reg / f"{rung}.fit"), dest / f"{rung}_linear.fit")
+    shutil.move(str(reg / f"{rung}.fit"), dest / f"{rung}.fit")
     return shifts
 
 
@@ -152,16 +152,16 @@ def main(argv):
         ref_i, ref_name = reference_index(ev, files)
         if ref_name:
             print(f"    reference: {ref_name} (chosen by hand in Siril)")
-        dest = DEST_ROOT / f"stack-{rung}"
+        dest = frames.STACKS
         allshifts[rung] = align_and_stack(rung, files, work, dest, ref_i)
-        print(f"    -> {dest / (rung + '_linear.fit')}")
+        print(f"    -> {dest / (rung + '.fit')}")
         if not keep:
             shutil.rmtree(work, ignore_errors=True)
 
-    (DEST_ROOT / "stack-shifts.json").write_text(json.dumps(
+    (frames.SCRATCH / "stack-shifts.json").write_text(json.dumps(
         {"within_rung_shifts_dy_dx": {k: [list(s) for s in v]
                                       for k, v in allshifts.items()}}, indent=2) + "\n")
-    print(f"\n  per-frame shifts -> {DEST_ROOT / 'stack-shifts.json'}")
+    print(f"\n  per-frame shifts -> {frames.SCRATCH / 'stack-shifts.json'}")
     return 0
 
 

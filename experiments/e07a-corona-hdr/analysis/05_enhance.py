@@ -84,7 +84,7 @@ import discfit
 import fitsio
 import frames
 
-DEST = frames.OUT / "merge" / "enhanced"
+DEST = frames.ENHANCED      # a subdirectory per source is chosen in main()
 
 DEFAULTS = dict(blend=0.5, soft=2.0, bg_order=1.0, nbin=700,
                 angle=12.0, clamp=1.5, min_conf=0.35, nr=1400, ntheta=2880,
@@ -383,7 +383,7 @@ def main(argv):
     # Name from the parameters that were actually varied, so a directory of
     # outputs is readable without opening every sidecar. --tag overrides.
     if p["tag"]:
-        name = f"corona_{method}_{p['tag']}"
+        name = f"{method}_{p['tag']}"
     else:
         # values scaled to integers -- a literal "0.5" in a filename breaks
         # Path.stem, which would truncate at the dot
@@ -394,14 +394,18 @@ def main(argv):
             bits.append(f"bg{int(p['bg_order'])}")
         if p["soft"] != 2.0:
             bits.append(f"s{p['soft'] * 10:.0f}")
-        name = f"corona_{method}_" + "_".join(bits)
-    dst = DEST / f"{name}.fit"
-    DEST.mkdir(parents=True, exist_ok=True)
+        name = f"{method}_" + "_".join(bits)
+    # One directory per source image, so a sweep over one merge stays together
+    # and enhancing a rung stack needs no special case -- the source stem is the
+    # directory either way.
+    outdir = DEST / src.stem
+    dst = outdir / f"{name}.fit"
+    outdir.mkdir(parents=True, exist_ok=True)
     fitsio.write(dst, out)
     dst.with_suffix(".params.txt").write_text(
         f"source = {src}\n" + "\n".join(f"{k} = {v}" for k, v in p.items()) + "\n")
     if "--raw-field" in argv:
-        fitsio.write(DEST / f"{name}_field.fit", np.repeat(field[None], 3, axis=0))
+        fitsio.write(outdir / f"{name}_field.fit", np.repeat(field[None], 3, axis=0))
     print(f"\n  -> {dst.name}   range [{out.min():.4g}, {out.max():.4g}]")
     return 0
 

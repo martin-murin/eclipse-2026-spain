@@ -48,10 +48,10 @@ import fitsio
 import frames
 import discfit
 
-INPUTS = frames.OUT / "merge" / "inputs"
-SHIFTS = frames.OUT / "merge" / "shifts.json"
-DEST = frames.OUT / "merge" / "linear"
-CACHE = frames.OUT / "merge" / "cache"
+INPUTS = frames.STACKS
+SHIFTS = frames.SHIFTS
+DEST = frames.MERGED
+CACHE = frames.SCRATCH / "merge-cache"
 # The envelope is the same image this script outputs, differing only by the
 # final normalisation -- it is a cache to skip a ~2 min rebuild, not a product.
 ENVCACHE = CACHE / "envelope.fit"          # re-pointed per rung-set in main()
@@ -133,7 +133,7 @@ def load_rung(rung, shifts):
     pairs in shifts.json carry the same information and reproduce those files
     exactly.
     """
-    d = fitsio.read(INPUTS / f"{rung}_linear.fit")[0].astype(np.float32)
+    d = fitsio.read(INPUTS / f"{rung}.fit")[0].astype(np.float32)
     return move(d, *shifts[rung])
 
 
@@ -211,15 +211,29 @@ def build_envelope(p):
 def main(argv):
     select_rungs(argv)
     p = parse(argv)
+    global INPUTS, SHIFTS
+    if "--inputs" in argv:
+        INPUTS = Path(argv[argv.index("--inputs") + 1]).resolve()
+    if "--shifts" in argv:
+        SHIFTS = Path(argv[argv.index("--shifts") + 1]).resolve()
     if "--show" in argv:
         for k, v in p.items():
             print(f"  {k:12} {v}")
         return 0
     DEST.mkdir(parents=True, exist_ok=True)
     CACHE.mkdir(parents=True, exist_ok=True)
+    # The cache key must include everything that changes the envelope, not just
+    # the rung set. It was the rungs alone, so running --sat 0.03 after --sat
+    # 0.15 silently reused the old envelope and wrote it under the new tag: a
+    # wrong result that looks like a right one, escapable only by remembering
+    # --rebuild-env.
     global ENVCACHE
-    if ORDER != ALL_RUNGS:
-        ENVCACHE = CACHE / ("envelope_" + "-".join(ORDER) + ".fit")
+    key = "-".join(ORDER)
+    if (ORDER != ALL_RUNGS or p["sat"] != DEFAULTS["sat"]
+            or p["low_sigma"] != DEFAULTS["low_sigma"]):
+        if p["sat"] != DEFAULTS["sat"] or p["low_sigma"] != DEFAULTS["low_sigma"]:
+            key += f"_sat{p['sat']:g}_lo{p['low_sigma']:g}"
+        ENVCACHE = CACHE / f"envelope_{key}.fit"
 
     # Fit the lunar disc rather than trusting a constant. The centre was
     # hardcoded from an earlier set of stacks; when the stacking changed, the
@@ -227,7 +241,7 @@ def main(argv):
     # crescent along the limb. An automated pipeline must not carry a measured
     # number as a literal.
     if not (p["cx"] and p["cy"] and p["rdisc"]):
-        probe = fitsio.read(INPUTS / f"{REF}_linear.fit")[0].mean(axis=0).astype(np.float32)
+        probe = fitsio.read(INPUTS / f"{REF}.fit")[0].mean(axis=0).astype(np.float32)
         probe = move(probe, *load_shifts()[REF])
         pts, angs = discfit.edge_points(probe[::2, ::2], 2)
         fcx, fcy, fr, _, _, dev, _ = discfit.robust(pts, angs)
@@ -255,13 +269,33 @@ def main(argv):
     # Normalise into [0,1]: 32-bit float FITS is expected in that range, and
     # Siril and GIMP both scale their display by the maximum. Leaving a few
     # outliers above 1 makes the whole image render black.
-    scale = float(np.percentile(out[out > 0], p["norm_pct"]))
+    # Every merge is divided by the SAME number, taken from the all-rungs merge
+    # and cached in out/merged/scale.txt. Dividing each by its own percentile
+    # puts two merges on two different scales, which silently breaks the two
+    # things they are most often wanted for: comparing them, and blending them
+    # by radius. Scaling by a shared constant is still linear.
+    ref_scale = frames.MERGED / "scale.txt"
+    frames.MERGED.mkdir(parents=True, exist_ok=True)
+    own = float(np.percentile(out[out > 0], p["norm_pct"]))
+    if not ref_scale.exists() or "--set-scale" in argv:
+        # Written once, then held. Re-deriving it on every all-rungs merge would
+        # mean a parameter sweep silently redefines the unit that every earlier
+        # product was expressed in -- the comparability would decay without
+        # anything looking wrong. --set-scale is the deliberate way to move it.
+        scale = own
+        ref_scale.write_text(f"{scale!r}\n")
+        print(f"  photometric scale SET: {scale:.4g} -> scale.txt")
+    else:
+        scale = float(ref_scale.read_text().strip())
+        print(f"  photometric scale: {scale:.4g} (shared, from scale.txt); "
+              f"this merge alone would use {own:.4g}")
     out = np.clip(out / scale * 0.9, 0.0, 1.0).astype(np.float32)
     print(f"  normalised: p{p['norm_pct']} = {scale:.4g} -> 0.9   "
           f"({(out >= 1.0).mean():.4%} clipped at 1.0)")
 
-    tag = f"_{p['tag']}" if p["tag"] else ""
-    f = DEST / f"corona_linear{tag}.fit"
+    # Named for intent, not for parameters: "inner", "all", "burst01". The
+    # sidecar records exactly which rungs and settings produced it.
+    f = DEST / f"{p['tag'] or 'all'}.fit"
     fitsio.write(f, out)
     f.with_suffix(".params.txt").write_text(
         "\n".join(f"{k} = {v}" for k, v in p.items()) + "\n")

@@ -43,14 +43,23 @@ OUT = frames.OUT / "single"
 
 
 def find(args):
-    """Resolve either a frame name fragment, or a rung plus a 1-based index."""
-    rows = frames.select_rows(frame_type="light")
+    """Resolve either a frame name fragment, or a rung plus a 1-based index.
+
+    Excluded frames ARE selectable here, and deliberately. `exclude` means "keep
+    this out of the stack", which is a statement about averaging, not about the
+    frame being unfit to look at. An excluded frame is often exactly the one
+    worth inspecting -- burst 1 is excluded from the corona stacks precisely
+    because it still holds the diamond ring, which makes it the best frame in
+    the set for that subject rather than the worst.
+    """
+    rows = frames.select_rows(frame_type="light", include_excluded=True)
     if len(args) >= 2 and args[0].startswith("ev"):
         rung, idx = args[0], int(args[1])
         ev = next((e for e, _ in frames.RUNGS if frames.rung_name(e) == rung), None)
         if ev is None:
             raise SystemExit(f"  unknown rung {rung}")
-        sel = frames.select_rows(frame_type="light", ev_offset=ev)
+        sel = frames.select_rows(frame_type="light", ev_offset=ev,
+                                 include_excluded=True)
         if not 1 <= idx <= len(sel):
             raise SystemExit(f"  {rung} has {len(sel)} frames, asked for {idx}")
         return sel[idx - 1]
@@ -59,8 +68,7 @@ def find(args):
         if len(hits) == 1:
             return hits[0]
         if not hits:
-            raise SystemExit(f"  no included light matches '{args[0]}' "
-                             f"(excluded frames are not selectable)")
+            raise SystemExit(f"  no light frame matches '{args[0]}'")
         raise SystemExit(f"  '{args[0]}' matches {len(hits)}: "
                          f"{[p.stem for p, _ in hits[:6]]}")
     return rows[0]
