@@ -41,7 +41,7 @@ from pathlib import Path
 import json
 
 import numpy as np
-from scipy.ndimage import map_coordinates, uniform_filter1d
+from scipy.ndimage import uniform_filter
 
 import constants
 import fitsio
@@ -69,7 +69,7 @@ EPS = 1e-7
 
 DEFAULTS = dict(cx=0.0, cy=0.0, rdisc=0.0,
                 sat=0.15, low_sigma=4.0,
-                norm_pct=99.99)
+                norm_pct=99.99, wsmooth=12.0)
 
 
 def select_rungs(argv):
@@ -109,7 +109,7 @@ def parse(argv):
             p[k] = float(argv[argv.index(f) + 1])
     p["tag"] = argv[argv.index("--tag") + 1] if "--tag" in argv else ""
     p["envelope"] = argv[argv.index("--envelope") + 1] if "--envelope" in argv else "merge"
-    p["measured"] = "--measured-ratios" in argv
+    p["nominal"] = "--nominal-ratios" in argv
     return p
 
 
@@ -225,6 +225,18 @@ def measured_ratios(data, p):
     return scale
 
 
+def smoothstep(x):
+    """clip(x,0,1) with a continuous first derivative.
+
+    A plain clip has a corner where it meets 0 and 1. The eye enhances
+    derivative discontinuities into Mach bands, so a weight built from clips can
+    print a visible contour into a smooth gradient even when the values either
+    side agree. This costs nothing and removes that class of edge.
+    """
+    x = np.clip(x, 0.0, 1.0)
+    return x * x * (3.0 - 2.0 * x)
+
+
 def build_envelope(p):
     """Exposure-weighted linear merge -- the brightness the detail rides on."""
     print("  building envelope")
@@ -232,9 +244,19 @@ def build_envelope(p):
     data = {r: load_rung(r, shifts) for r in ORDER}
     # EXP is what every rung is divided by to reach a common photometric scale.
     # Nominal by default; --measured-ratios reads it off the overlaps instead.
-    EXP = dict(EXPOSURE)
-    if p["measured"]:
-        print("  exposure ratios: MEASURED from the overlaps")
+    # Measured by default. Nominal exposure ratios leave the rungs disagreeing
+    # by a few percent where their weights cross, which prints a faint ring
+    # around the inner corona; measuring the ratio from each overlap makes them
+    # agree there by construction and cuts that artifact by about a quarter.
+    # Whether the discrepancy is really the shutter is not established -- stack
+    # rejection bias, residual background and sub-pixel misalignment all land in
+    # the same number. What matters here is that the rungs agree with each
+    # other, and measuring achieves that whatever the cause.
+    if p["nominal"]:
+        print("  exposure ratios: nominal, from EXIF")
+        EXP = dict(EXPOSURE)
+    else:
+        print("  exposure ratios: measured from the overlaps")
         EXP = measured_ratios(data, p)
     lims = saturation_limits(data, p)
     num = den = None
@@ -243,8 +265,14 @@ def build_envelope(p):
         sky = float(np.median(g[100:1000, 100:1000]))
         sig = float(g[100:1000, 100:1000].std())
         lo, hi = sky + p["low_sigma"] * sig, lims[r]
-        w = (np.clip((g - lo) / max(0.15 * (hi - lo), 1e-12), 0, 1)
-             * np.clip((hi - g) / max(0.25 * (hi - lo), 1e-12), 0, 1)
+        # The ramp is decided on a SMOOTHED copy while the data merged stays the
+        # original. Evaluating it per pixel on noisy values makes neighbouring
+        # pixels land on very different weights near the threshold, so the blend
+        # fraction is itself noisy and prints a mottled ring. Smoothing the
+        # decision costs no resolution -- d is untouched.
+        gw = uniform_filter(g, int(p["wsmooth"])) if p["wsmooth"] >= 2 else g
+        w = (smoothstep((gw - lo) / max(0.15 * (hi - lo), 1e-12))
+             * smoothstep((hi - gw) / max(0.25 * (hi - lo), 1e-12))
              * EXP[r]).astype(np.float32)[None, :, :]
         c = (d / EXP[r]) * w
         num = c if num is None else num + c
@@ -287,8 +315,8 @@ def main(argv):
     # wrong result that looks like a right one, escapable only by remembering
     # --rebuild-env.
     global ENVCACHE
-    key = "-".join(ORDER) + ("_measured" if p["measured"] else "")
-    if (p["measured"] or ORDER != ALL_RUNGS or p["sat"] != DEFAULTS["sat"]
+    key = "-".join(ORDER) + ("_nominal" if p["nominal"] else "")
+    if (p["nominal"] or ORDER != ALL_RUNGS or p["sat"] != DEFAULTS["sat"]
             or p["low_sigma"] != DEFAULTS["low_sigma"]):
         if p["sat"] != DEFAULTS["sat"] or p["low_sigma"] != DEFAULTS["low_sigma"]:
             key += f"_sat{p['sat']:g}_lo{p['low_sigma']:g}"
