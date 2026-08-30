@@ -69,7 +69,7 @@ EPS = 1e-7
 
 DEFAULTS = dict(cx=0.0, cy=0.0, rdisc=0.0,
                 sat=0.15, low_sigma=4.0,
-                norm_pct=99.99, wsmooth=12.0)
+                norm_pct=99.99, wsmooth=12.0, mask_disc=0.0)
 
 
 def select_rungs(argv):
@@ -349,9 +349,28 @@ def main(argv):
         env = build_envelope(p)
 
     out = env.astype(np.float32)
-    # The lunar disc is NOT masked here. Masking is presentation, and doing it
-    # at this stage destroys the limb that 05_enhance.py needs in order to fit
-    # the disc -- which it then had to recover from this script's params file.
+    # The lunar disc is NOT masked by default, and that default matters.
+    #
+    # Masking is presentation. It also destroys the limb, and 05_enhance.py's
+    # tangential blur runs on the image BEFORE it applies its own mask -- fed a
+    # disc of zeros it would smear them outward across the limb and print a rim
+    # exactly where the prominences are. So the file that feeds enhancement
+    # stays unmasked.
+    #
+    # --mask-disc is for the OTHER use: a plain merge shown as a picture. The
+    # rungs disagree about where the limb is by 17 px, because glare shrinks the
+    # apparent disc as exposure grows (F04), so a merged edge is a blend of five
+    # boundaries and reads as blurred. Pellett's recipe answers it directly --
+    # "add a black disk to mask misalignments" -- and the fraction here is the
+    # same 0.985 that 05_enhance uses, staying just inside the fit so the
+    # chromosphere and prominences survive.
+    if p["mask_disc"]:
+        h, w = out.shape[-2], out.shape[-1]
+        yy, xx = np.mgrid[0:h, 0:w]
+        rr = np.hypot(yy - p["cy"], xx - p["cx"])
+        out[:, rr < p["rdisc"] * p["mask_disc"]] = 0.0
+        print(f"  disc masked at r = {p['rdisc'] * p['mask_disc']:.0f} px "
+              f"({p['mask_disc']:g} x the fitted radius)")
 
     # Normalise into [0,1]: 32-bit float FITS is expected in that range, and
     # Siril and GIMP both scale their display by the maximum. Leaving a few
