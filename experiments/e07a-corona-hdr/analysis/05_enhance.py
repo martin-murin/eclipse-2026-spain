@@ -172,6 +172,59 @@ def tangential_blur(img, cx, cy, p):
     return blur, conf
 
 
+def larson_sekanina_field(lum, cx, cy, p):
+    """Rotational gradient: 2*I(r,th) - I(r,th-d) - I(r,th+d).
+
+    Larson & Sekanina (1984), written for comet jets and long borrowed for the
+    corona. The image is rotated by +/- delta about the disc and both copies
+    subtracted from twice the original, which cancels anything with no
+    azimuthal structure -- the radial falloff, the sky, vignetting -- and
+    leaves what varies with angle.
+
+    HOW IT DIFFERS FROM PELLETT, WHICH IS NOT OBVIOUS
+
+      Both suppress the radial gradient and keep azimuthal structure. Pellett
+      blurs along the azimuth and subtracts, so it removes a LOW-PASS: every
+      scale finer than the blur survives. This takes a difference at one
+      angular offset, which is a BAND-PASS centred on that offset -- structure
+      much narrower or much wider than delta is attenuated.
+
+      The practical consequence is that delta is doing a different job from
+      Pellett's angle. Pellett's angle sets what counts as background; this one
+      selects a feature width. Too large and every streamer prints twice, once
+      bright and once dark, separated by delta -- the characteristic artefact
+      of this filter and the reason it wants a small offset on a subject as
+      finely structured as the corona.
+
+    Taken on log intensity for the same reason Pellett is: a difference of logs
+    is a ratio, so a 10% feature counts the same in the bright inner corona as
+    in the faint outer.
+    """
+    delta = float(p["angle"])
+    ln = np.log(np.maximum(lum, 1e-7))
+    a = rotate_about(ln, cx, cy, +delta)
+    b = rotate_about(ln, cx, cy, -delta)
+    d = 2.0 * ln - a - b
+    # rotation leaves undefined corners; they must not enter the statistics
+    valid = rotate_about(np.ones_like(ln), cx, cy, +delta) * \
+        rotate_about(np.ones_like(ln), cx, cy, -delta)
+    d = np.where(valid > 0.99, d, 0.0)
+    fin = d[(valid > 0.99) & np.isfinite(d)]
+    s = 1.4826 * float(np.median(np.abs(fin - np.median(fin)))) or 1.0
+    return (d / s).astype(np.float32)
+
+
+def rotate_about(img, cx, cy, deg):
+    """Rotate by deg about (cx, cy), not about the array centre."""
+    h, w = img.shape
+    th = np.radians(deg)
+    yy, xx = np.mgrid[0:h, 0:w]
+    dx, dy = xx - cx, yy - cy
+    xs = cx + dx * np.cos(th) + dy * np.sin(th)
+    ys = cy - dx * np.sin(th) + dy * np.cos(th)
+    return map_coordinates(img, [ys, xs], order=1, mode="constant", cval=0.0)
+
+
 def pellett_field(lum, cx, cy, p):
     """Detail as a log-ratio against the tangential blur, in sigma-like units.
 
@@ -302,8 +355,8 @@ def main(argv):
         raise SystemExit(f"  no such file: {src}")
     p = parse(argv)
     method = argv[argv.index("--method") + 1] if "--method" in argv else "nrgf"
-    if method not in ("nrgf", "pellett"):
-        raise SystemExit(f"  --method must be nrgf or pellett (got {method!r})")
+    if method not in ("nrgf", "pellett", "ls"):
+        raise SystemExit(f"  --method must be nrgf, pellett or ls (got {method!r})")
 
     data, hdr = fitsio.read(src)
     data = data.astype(np.float32)
@@ -332,6 +385,9 @@ def main(argv):
     if method == "nrgf":
         MU, SD = mu[idx], np.maximum(sd[idx], 1e-9)
         field = np.clip((lum - MU) / SD, -p["clip"], p["clip"])
+    elif method == "ls":
+        field = np.clip(larson_sekanina_field(lum, p["cx"], p["cy"], p),
+                        -p["clip"], p["clip"])
     else:
         field = np.clip(pellett_field(lum, p["cx"], p["cy"], p),
                         -p["clip"], p["clip"])
@@ -388,7 +444,7 @@ def main(argv):
         # values scaled to integers -- a literal "0.5" in a filename breaks
         # Path.stem, which would truncate at the dot
         bits = [f"b{p['blend'] * 100:.0f}"]          # blend 0.5 -> b50
-        if method == "pellett":
+        if method in ("pellett", "ls"):
             bits.insert(0, f"a{p['angle']:.0f}")     # angle 12  -> a12
         if p["bg_order"] != 1:
             bits.append(f"bg{int(p['bg_order'])}")
