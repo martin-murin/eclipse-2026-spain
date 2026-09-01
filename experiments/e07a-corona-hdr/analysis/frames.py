@@ -29,6 +29,7 @@ STACKS   = OUT / "stacked"                # one FITS per rung, linear
 MERGED   = OUT / "merged"                 # rung combinations, linear
 ENHANCED = OUT / "enhanced"               # NOT linear -- gain varies per pixel
 PREVIEW  = OUT / "preview"                # JPEGs, for browsing only
+FIGURES  = OUT / "figures"                 # measured figures -- regenerated, never edited
 FINAL    = OUT / "final"                  # editing space: stretch and GIMP
 SHIFTS   = OUT / "shifts.json"            # cross-rung alignment
 EXPORT   = REPO / "export" / EXPERIMENT.name

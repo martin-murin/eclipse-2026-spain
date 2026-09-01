@@ -23,6 +23,7 @@ CALIBRATED = OUT / "calibrated"    # the 37 lights, calibrated, linear
 PROCESSED = OUT / "processed"      # aligned, cropped, stretched -- the deliverable
 SHIFTS = OUT / "shifts.json"       # measured once, applied on the fly
 PREVIEW = OUT / "preview"
+FIGURES = OUT / "figures"        # measured figures -- regenerated, never hand-edited
 
 # The flat is shared with e07a: same body, same lens, same f/8 at 500 mm, and
 # there was no time to shoot a second set. A flat is a map of the optics, so it
