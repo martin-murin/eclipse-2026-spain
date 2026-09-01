@@ -110,9 +110,14 @@ def main(argv):
         dr.multiline_text((x, lab + 2 * (N + pad) + 4), WHAT[rung],
                           fill=(170, 190, 210), font=f2, spacing=3)
 
+    # capture settings come from constants.py, which is generated from the
+    # frames' own EXIF. A hand-typed caption said ISO 100 here; the lights are
+    # ISO 400. e07b is the ISO 100 run.
+    shot = (f"f/{constants.APERTURE:g}, ISO {constants.ISO}, "
+            f"{constants.FOCAL_MM:g} mm")
     dr.text((pad, H - 22), "top: one common display scale   |   "
                            "bottom: each rung stretched to its own range   |   "
-                           "f/8, ISO 100, 500 mm, stacked per rung, SCNR for display",
+                           f"{shot}, stacked per rung, SCNR for display",
             fill=(130, 130, 140), font=f2)
 
     frames.FIGURES.mkdir(parents=True, exist_ok=True)

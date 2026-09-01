@@ -1,48 +1,57 @@
 #!/usr/bin/env python3
-"""Normalizing Radial Graded Filter — reveal coronal structure at every radius.
+"""Reveal coronal structure at every radius. Three methods, one gain model.
 
-    python3 analysis/05_enhance.py out/merge/corona_pellett_v1.fit
-    python3 analysis/05_enhance.py <fit> --blend 0.6 --tag soft
+    python3 analysis/05_enhance.py out/merged/all.fit
+    python3 analysis/05_enhance.py out/merged/all.fit --method pellett --angle 6
+    python3 analysis/05_enhance.py <fit> --method ls --angle 2 --blend 0.5
     python3 analysis/05_enhance.py <fit> --report      measure, write nothing
 
-Writes <name>_nrgf.fit beside a `.params.txt`, in the same directory as the
-input. Input must be LINEAR (a merge output, or a rung stack) -- the statistics
-below are meaningless on stretched data.
+Input must be LINEAR -- a merge output or a rung stack. Every method below
+measures against an azimuthal statistic, and those are meaningless on stretched
+data.
 
-THE METHOD
+Writes out/enhanced/<source stem>/<method>_<params>.fit beside a `.params.txt`.
+One directory per source image, so a sweep over one merge stays together and
+enhancing a rung stack needs no special case. The filename carries the settings
+-- `pellett_a6_b50` is angle 6, blend 0.50 -- so a directory listing is readable
+without opening a sidecar. `--tag` overrides the generated part.
 
-  For each thin annulus around the Moon, take the azimuthal mean and standard
-  deviation, then
+THE THREE METHODS
 
-      output(r, theta) = [ I(r, theta) - mu(r) ] / sigma(r)
+  All three compute a signed detail FIELD and hand it to the same gain model.
+  They differ only in what they measure the pixel against.
+
+  nrgf (default) -- against its whole annulus:
+
+      field(r, theta) = [ I(r, theta) - mu(r) ] / sigma(r)
 
   Dividing by mu removes the brightness falloff. Dividing by sigma also removes
   the CONTRAST falloff, and that is the part that matters: structure in the
   faint outer corona is intrinsically lower-contrast, so a method that only
-  flattens brightness still leaves the outer streamers washed out. NRGF
-  equalises both, which is why published coronal images show structure
-  uniformly from the limb to the frame edge.
+  flattens brightness leaves the outer streamers washed out. Published as the
+  Fourier Normalizing-Radial-Graded Filter (Druckmuller, Habbal et al.); this
+  implements the normalising part, without the azimuthal Fourier stage.
 
-  Published as the Fourier Normalizing-Radial-Graded Filter (Druckmuller,
-  Habbal et al.); this implements the normalising part, without the azimuthal
-  Fourier stage.
+  pellett -- against a tangentially blurred copy of itself:
 
-RELATION TO 04_merge.py
+      field = log( I / blur_theta(I) ),  clamped
 
-  The tangential blur in step 04 removes the azimuthal average too, so the two
-  are the same family and applying both double-enhances. To use this properly:
+  The blur runs around the disc at constant radius, so it never crosses radii
+  and radial structure survives. Gives the best streamer detail here. `--angle`
+  is the blur width in degrees, useful range 6-30.
 
-      python3 analysis/04_merge.py --strength 0 --tag flat     # merge only
-      python3 analysis/05_enhance.py out/merge/corona_pellett_flat.fit
+  ls -- against two rotated copies of itself (Larson-Sekanina):
 
-  Running it on an already-flattened merge still works and can look good, but
-  the enhancement is then applied twice and artefacts compound.
+      field = 2*I(r, theta) - I(r, theta - d) - I(r, theta + d)
 
-OUTPUT IS SIGNED
+  A band-pass where pellett removes a low-pass, which is why the two converge
+  as d shrinks: `ls --angle 2` and `pellett --angle 6` are near indistinguishable
+  on this data. `--angle` is d, and useful values are far smaller than pellett's.
 
-  NRGF is in units of sigma, centred on zero -- a measurement, not a picture.
-  `--blend` recombines it with the original brightness so the result reads as
-  an image:
+THE FIELD IS SIGNED; THE OUTPUT IS AN IMAGE
+
+  A field is a measurement centred on zero, not a picture. `--blend` recombines
+  it with the original brightness:
 
       out = original * exp( blend * tanh(field / soft) )
 
@@ -51,12 +60,26 @@ OUTPUT IS SIGNED
   sets how many sigma count as "a lot" before the response saturates; larger
   values are gentler on extreme deviations.
 
+  An earlier linear form, data * (1 + blend*field), drove anything below -1.4
+  sigma negative and clipped it to black, killing faint structure rather than
+  dimming it. The exponential form cannot.
+
   --blend 0 returns the original untouched. 0.3 is subtle, 0.5 moderate, 1.0
   strong. The raw signed field is written when --raw-field is passed.
 
-  The lunar disc is masked here rather than in 04_merge.py: masking is a
-  presentation step, and doing it earlier removes the limb this script
-  needs in order to fit the disc. `--mask-disc 0` leaves it.
+THIS IS THE ONLY ENHANCEMENT STEP
+
+  04_merge.py decides which exposure to believe at each pixel and nothing more.
+  It applies no structure enhancement, so there is no double-enhancement to
+  avoid and no flag to disable one. Keeping the two apart is what lets this
+  script be re-run against a fixed, photometrically meaningful merge, and lets
+  two methods be compared on identical input.
+
+  The lunar disc is masked HERE by default and not in the merge. Masking is a
+  presentation step, and doing it earlier removes the limb this script needs in
+  order to fit the disc -- worse, pellett's tangential blur runs before its own
+  mask, so a disc of zeros would smear outward and print a rim exactly where the
+  prominences are. `--mask-disc 0` leaves it.
 
 BACKGROUND GRADIENT
 

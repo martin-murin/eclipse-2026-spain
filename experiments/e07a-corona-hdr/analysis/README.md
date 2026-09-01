@@ -1,14 +1,17 @@
 # analysis — corona HDR
 
-Fully scripted, no GUI. Five numbered steps, run in order.
+Fully scripted, no GUI.
+
+**`01`–`05` are a chain**: each one eats the previous one's output, and they run
+in order. Everything else hangs off that chain and does not.
 
 ```bash
 python3 analysis/01_masters.py                       # ~5 min   once
 python3 analysis/02_stack.py                         # ~10 min  when frames change
 python3 analysis/03_shifts.py                        # ~30 s    when stacks change
-python3 analysis/04_merge.py --low-sigma 2 --tag v1  # ~2 min   combine exposures
-python3 analysis/05_enhance.py out/merge/corona_linear_v1.fit \
-        --method pellett --blend 0.5 --tag v1        # ~1 min   reveal structure
+python3 analysis/04_merge.py --low-sigma 2 --tag all # ~2 min   combine exposures
+python3 analysis/05_enhance.py out/merged/all.fit \
+        --method pellett --blend 0.5                 # ~1 min   reveal structure
 ```
 
 Step 5 is re-run repeatedly while tuning; 04 rarely changes and 01-03 almost
@@ -16,17 +19,37 @@ never. Every output carries a `.params.txt` recording the values that produced
 it, so any version is reproducible.
 
 ```
-data/raw ──01──▶ out/masters/
-         ──02──▶ out/stack-<rung>/<rung>_linear.fit
-         ──03──▶ out/merge/shifts.json
-         ──04──▶ out/merge/corona_linear_<tag>.fit        linear radiance
-         ──05──▶ out/merge/..._<method>_<tag>.fit         structure revealed
+data/raw ──01──▶ out/masters/                          master dark / flat / bias
+         ──02──▶ out/stacked/<rung>.fit                one per rung, linear
+         ──03──▶ out/shifts.json                       cross-rung alignment
+         ──04──▶ out/merged/<tag>.fit                  linear radiance
+         ──05──▶ out/enhanced/<tag>/<method>_<...>.fit  structure revealed
 ```
+
+`out/` is ordered by processing stage, and the boundary that matters is between
+`merged` and `enhanced`: everything up to and including a merge is
+photometrically linear, and an enhancement applies a spatially varying gain, so
+it is not. `final/` is editing space — stretched, taken into GIMP, hand-tuned.
+`figures/` holds measured figures, regenerated and never hand-edited.
 
 The split matters: **04 decides which exposure to believe at each pixel; 05
 decides what to show.** Keeping them apart means the enhancement can be re-run
 against a fixed, physically meaningful merge, and two enhancement methods can be
 compared on identical input.
+
+## Directory layout
+
+| | |
+|---|---|
+| `01_`–`05_` | the chain. A number means order matters |
+| `renders/` | leaf products hanging off the chain — figures, panels. Independent of each other |
+| `tools/` | utilities, run by hand when something needs checking |
+| bare names | importable modules: `frames`, `align`, `discfit`, `fitsio`, `siril`, `constants` |
+
+Nothing in `renders/` is numbered, because nothing in it is sequential. They
+read different stages — `ladder.py` reads `stacked/`, `profile.py` reads
+`merged/`, `earth_scale.py` reads `final/` — so numbering them would imply a
+dependency order that is not only absent but backwards.
 
 ---
 
@@ -45,8 +68,9 @@ python3 analysis/05_enhance.py <linear.fit> --report     measure, write nothing
 
 | | |
 |---|---|
-| `pellett` | tangential unsharp masking: blur around the disc at constant radius, take the log-ratio. Radial structure survives because the smoothing never crosses radii. Currently gives the best streamer detail |
-| `nrgf` | normalizing radial graded filter: `(I − μ(r)) / σ(r)` per annulus. Dividing by σ removes the *contrast* falloff as well as the brightness falloff, so faint outer structure is equalised too |
+| `nrgf` | normalizing radial graded filter: `(I − μ(r)) / σ(r)` per annulus. Dividing by σ removes the *contrast* falloff as well as the brightness falloff, so faint outer structure is equalised too. The default |
+| `pellett` | tangential unsharp masking: blur around the disc at constant radius, take the log-ratio. Radial structure survives because the smoothing never crosses radii. Gives the best streamer detail |
+| `ls` | Larson–Sekanina: `2·I(r,θ) − I(r,θ−δ) − I(r,θ+δ)`, a band-pass against two rotated copies where Pellett removes a low-pass. Converges on Pellett at small δ, and in practice `ls --angle 2` and `pellett --angle 6` are near indistinguishable |
 
 ### strength
 
@@ -64,7 +88,7 @@ it. The exponential form cannot.
 
 | flag | default | |
 |---|---|---|
-| `--angle` | 12.0 | *pellett*: tangential blur width in degrees. The main aesthetic knob, useful range 6–30 |
+| `--angle` | 12.0 | *pellett*: tangential blur width in degrees. The main aesthetic knob, useful range 6–30. *ls*: the rotation δ, where useful values are much smaller |
 | `--clamp` | 1.5 | *pellett*: ceiling on the log-ratio. Without it this reached 10.9 — a factor of 57 000 |
 | `--min-conf` | 0.35 | *pellett*: how much of the blur window must be real data. Higher suppresses edge artefacts |
 | `--nbin` `--smooth` | 700 / 15 | *nrgf*: radial binning of μ(r) and σ(r) |
@@ -90,10 +114,13 @@ Combines the rungs into linear radiance. Little reason to change these.
 | `--low-sigma` | 4.0 | noise floor in sky sigmas. **2 is the working value** — at 4 the 1/4000 rung contributes 0%, so the sharpest frame in the ladder is silently absent |
 | `--rungs` | all five | restrict the merge, e.g. `--rungs ev-06,ev-03,ev+00` for an inner-corona product. `REF` falls back automatically and the envelope cache is keyed per rung-set |
 | `--sat` | 0.15 | hard ceiling on any rung's usable signal |
-| `--envelope` | `merge` | `long` uses the 1 s rung alone, as in Pellett's original recipe |
+| `--mask-disc` | 0 | zero the disc out to this fraction of the fitted radius. `0.985` is what the `_masked` products use |
+| `--wsmooth` | 12 | smoothing of the per-rung weight map, in pixels. Blurring the weights rather than the data softens the handover between rungs without softening the image |
+| `--nominal-ratios` | — | use the EXIF exposure ratios instead of the ratios measured between overlapping rungs. Measured is the default because it reduced the inner-corona handover artefact by 25% |
+| `--set-scale` | — | write `out/merged/scale.txt`, fixing one photometric scale that later merges are held to, so separate products stay comparable |
 | `--norm-pct` | 99.99 | which percentile maps to 0.9. Needed because 32-bit FITS is read as [0,1] and outliers otherwise render the image black |
+| `--envelope` | `merge` | `long` uses the 1 s rung alone, as in Pellett's original recipe |
 | `--rebuild-env` | — | ignore the cached envelope |
-
 
 ## The other steps
 
@@ -105,7 +132,7 @@ python3 analysis/02_stack.py ev+00 ev+06    # named rungs only
 python3 analysis/02_stack.py --keep         # keep scratch frames for inspection
 ```
 
-**`03_shifts.py`** — cross-rung alignment into `shifts.json`.
+**`03_shifts.py`** — cross-rung alignment into `out/shifts.json`.
 
 ```bash
 python3 analysis/03_shifts.py                    # measure
@@ -120,31 +147,50 @@ hand if a measurement looks wrong.
 
 ---
 
+## renders/
+
+Leaf products. Each reads one stage and writes to `out/`; none depends on
+another, and they can be run in any order or not at all.
+
+```bash
+python3 analysis/renders/profile.py                     # out/figures/radial-profile.png
+python3 analysis/renders/ladder.py                      # out/figures/exposure-ladder.png
+python3 analysis/renders/earth_scale.py                 # out/figures/corona-earth-scale.png
+python3 analysis/renders/earth_scale.py --preset prominence
+```
+
+| | reads | |
+|---|---|---|
+| `profile.py` | `merged/` | coronal brightness against radius, with the azimuthal spread. Refuses an enhanced file — a radius-varying gain would make it describe the filter, not the corona. Marks where the profile stops being corona and becomes sky |
+| `ladder.py` | `stacked/` | the five rungs on one common display scale and again each on its own, which is the argument for why five were needed |
+| `earth_scale.py` | `final/` | Earth drawn to scale against the corona or the prominence. Re-fits the disc per file rather than trusting the recorded radius, and refuses to draw if the radius disagrees — a resize would silently make the scale bar wrong |
+
+---
+
 ## Example: sweeping the main knob
 
 ```bash
-python3 analysis/04_merge.py --low-sigma 2 --tag base       # once
+python3 analysis/04_merge.py --low-sigma 2 --tag all       # once
 
 for a in 6 12 20 30; do
-  python3 analysis/05_enhance.py out/merge/corona_linear_base.fit \
+  python3 analysis/05_enhance.py out/merged/all.fit \
           --method pellett --angle $a --tag a$a
 done
 
-python3 analysis/tools/preview_fits.py out/merge
+python3 analysis/tools/preview_fits.py out/enhanced/all --stretch
 ```
 
 The merge is computed once and reused; only the enhancement is swept. Comparing
-the two methods on identical input is the same shape:
+the methods on identical input is the same shape:
 
 ```bash
-for m in pellett nrgf; do
-  python3 analysis/05_enhance.py out/merge/corona_linear_base.fit --method $m --tag $m
+for m in pellett nrgf ls; do
+  python3 analysis/05_enhance.py out/merged/all.fit --method $m --tag $m
 done
 ```
 
-Stretching is deliberately not automated. The merge output is linear; `asinh`
-in Siril (250 to 1500) brings it into a range where curves are controllable.
-The final tone is set by hand.
+Stretching is deliberately not automated. The merge output is linear; the final
+tone is set by hand in Siril and GIMP, and lives in `out/final/`.
 
 ---
 
@@ -204,8 +250,9 @@ record of what the camera was told to do.
 | tool | |
 |---|---|
 | `tools/calibrate_single_frame.py FRAME` | one raw → calibrated FITS + JPEG. `--no-flat` isolates the flat: an artefact present with it and absent without it originates there |
-| `tools/preview_fits.py DIR` | a JPEG beside every FITS. Classifies linear vs stretched from pixel statistics, since Siril writes no HISTORY for sequence stretches |
+| `tools/preview_fits.py DIR` | a JPEG beside every FITS. `--linear` renders as-is, `--stretch` autostretches; the argument is the instruction. It does not guess — an earlier version classified linear vs stretched from pixel statistics and autostretched already-stretched files, lifting sky and noise 11× |
 | `tools/plot_disc_fit.py` | disc fits with overlays. `--raw` shows them unaligned. The independent check on alignment; a correlation method cannot grade itself |
+| `tools/export_rungs.py` | each rung stack to a JPEG on a consistent stretch |
 
 ---
 

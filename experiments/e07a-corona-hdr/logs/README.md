@@ -27,6 +27,10 @@ still live in `eclipse-test/captures/raw` and are not part of `data/`.
 
 ## Not here
 
-Flats, bias, and the beads (e07b) were all shot by hand, so no script log exists
-for them. Roughly 30 further logs from 8-9 August are gphoto2 debugging that
-produced no surviving frames; that story is in `record/findings/`, not here.
+Flats and bias were shot by hand, so no script log exists for them. Roughly 30
+further logs from 8-9 August are gphoto2 debugging that produced no surviving
+frames; that story is in `record/findings/`, not here.
+
+These logs cover this experiment's capture only, including its rehearsals and
+the runs that produced its darks and its rejected flats. e07b was a separate,
+hand-driven capture and accounts for itself in `experiments/e07b-beads-a7r3/`.
