@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Tile the sequence into one image: the beads appearing, frame by frame.
 
-    python3 analysis/figures/montage.py                     from first light, 6 wide
-    python3 analysis/figures/montage.py --every 2 --cols 5
-    python3 analysis/figures/montage.py --from DSC07227     include the dark lead-in
-    python3 analysis/figures/montage.py --tile 500 --no-labels
+    python3 analysis/renders/montage.py                     from first light, 6 wide
+    python3 analysis/renders/montage.py --every 2 --cols 5
+    python3 analysis/renders/montage.py --from DSC07227     include the dark lead-in
+    python3 analysis/renders/montage.py --tile 500 --no-labels
 
 Writes out/montage/beads_<n>x<m>.jpg and .png.
 

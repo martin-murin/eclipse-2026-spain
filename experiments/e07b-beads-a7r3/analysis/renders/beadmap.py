@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Where the beads appeared on the limb, and when -- the Moon's edge, measured.
 
-    python3 analysis/figures/beadmap.py
-    python3 analysis/figures/beadmap.py --bins 720 --rin 0.96 --rout 1.06
+    python3 analysis/renders/beadmap.py
+    python3 analysis/renders/beadmap.py --bins 720 --rin 0.96 --rout 1.06
 
 Writes out/figures/bead-map.png.
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """How the corona falls off with distance, measured from the merged HDR.
 
-    python3 analysis/figures/profile.py
-    python3 analysis/figures/profile.py --src merged/all_masked.fit --rmax 4.5
+    python3 analysis/renders/profile.py
+    python3 analysis/renders/profile.py --src merged/all_masked.fit --rmax 4.5
 
 Writes out/figures/radial-profile.png.
 

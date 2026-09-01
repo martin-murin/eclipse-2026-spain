@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Render the processed frames to a video.
 
-    python3 analysis/figures/video.py                 half speed, 1200x900
-    python3 analysis/figures/video.py --speed 1       real time
-    python3 analysis/figures/video.py --speed 0.25    quarter speed
-    python3 analysis/figures/video.py --fps 25 --crf 14
+    python3 analysis/renders/video.py                 half speed, 1200x900
+    python3 analysis/renders/video.py --speed 1       real time
+    python3 analysis/renders/video.py --speed 0.25    quarter speed
+    python3 analysis/renders/video.py --fps 25 --crf 14
 
 Writes out/video/beads_<speed>.mp4 and the 16-bit PNGs it was built from.
 

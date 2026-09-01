@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The five-rung bracket, and why five were needed.
 
-    python3 analysis/figures/ladder.py
-    python3 analysis/figures/ladder.py --half 2.8 --px 460
+    python3 analysis/renders/ladder.py
+    python3 analysis/renders/ladder.py --half 2.8 --px 460
 
 Writes out/figures/exposure-ladder.png.
 

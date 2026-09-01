@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Corona and prominence with Earth drawn to scale.
 
-    python3 analysis/figures/earth_scale.py                       the corona, from the blend
-    python3 analysis/figures/earth_scale.py --preset prominence   the prominence, from 01-diamond-ring
-    python3 analysis/figures/earth_scale.py --src <file> --half 0.6 --centre prominence
+    python3 analysis/renders/earth_scale.py                       the corona, from the blend
+    python3 analysis/renders/earth_scale.py --preset prominence   the prominence, from 01-diamond-ring
+    python3 analysis/renders/earth_scale.py --src <file> --half 0.6 --centre prominence
 
 Writes out/figures/corona-earth-scale.png and prominence-earth-scale.png.
 
