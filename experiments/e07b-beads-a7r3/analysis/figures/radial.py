@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """One frame: the eclipsed Sun at centre, the beads marching outward from it.
 
-    python3 analysis/06_radial.py                    8 phases, default spacing
-    python3 analysis/06_radial.py --n 6 --step 260
-    python3 analysis/06_radial.py --patch 560 --centre DSC07227
+    python3 analysis/figures/radial.py                    8 phases, default spacing
+    python3 analysis/figures/radial.py --n 6 --step 260
+    python3 analysis/figures/radial.py --patch 560 --centre DSC07227
 
 The arrangement in Petr Horalek's C2/C3 composites, reduced to the half this
 data has: a central image of the eclipse, and the successive bead phases laid
@@ -30,6 +30,8 @@ THE CENTRE IS A PLACEHOLDER
 """
 import json
 import sys
+from pathlib import Path as _P
+sys.path.insert(0, str(_P(__file__).resolve().parent.parent))
 
 import numpy as np
 from PIL import Image

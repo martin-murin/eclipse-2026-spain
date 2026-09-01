@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Tile the sequence into one image: the beads appearing, frame by frame.
 
-    python3 analysis/05_montage.py                     from first light, 6 wide
-    python3 analysis/05_montage.py --every 2 --cols 5
-    python3 analysis/05_montage.py --from DSC07227     include the dark lead-in
-    python3 analysis/05_montage.py --tile 500 --no-labels
+    python3 analysis/figures/montage.py                     from first light, 6 wide
+    python3 analysis/figures/montage.py --every 2 --cols 5
+    python3 analysis/figures/montage.py --from DSC07227     include the dark lead-in
+    python3 analysis/figures/montage.py --tile 500 --no-labels
 
 Writes out/montage/beads_<n>x<m>.jpg and .png.
 
@@ -41,6 +41,8 @@ THE SUB-SECOND PART OF EACH LABEL IS INTERPOLATED
   decimals are derived.
 """
 import sys
+from pathlib import Path as _P
+sys.path.insert(0, str(_P(__file__).resolve().parent.parent))
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Render the processed frames to a video.
 
-    python3 analysis/04_video.py                 half speed, 1200x900
-    python3 analysis/04_video.py --speed 1       real time
-    python3 analysis/04_video.py --speed 0.25    quarter speed
-    python3 analysis/04_video.py --fps 25 --crf 14
+    python3 analysis/figures/video.py                 half speed, 1200x900
+    python3 analysis/figures/video.py --speed 1       real time
+    python3 analysis/figures/video.py --speed 0.25    quarter speed
+    python3 analysis/figures/video.py --fps 25 --crf 14
 
 Writes out/video/beads_<speed>.mp4 and the 16-bit PNGs it was built from.
 
@@ -29,6 +29,8 @@ NO INTERMEDIATE FILES
 """
 import subprocess
 import sys
+from pathlib import Path as _P
+sys.path.insert(0, str(_P(__file__).resolve().parent.parent))
 
 import numpy as np
 
