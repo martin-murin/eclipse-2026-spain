@@ -89,7 +89,7 @@ def main(argv):
     n, step, ps = int(p["n"]), p["step"], int(p["patch"])
 
     src = frames.OUT / (argv[argv.index("--src") + 1] if "--src" in argv
-                        else "processed-wide")
+                        else "processed/wide")
     fs = sorted(src.glob("*.fit"))
     if not fs:
         raise SystemExit(f"  nothing in {src} -- run 03_process.py --name {src.name}")
@@ -186,7 +186,7 @@ def main(argv):
         canvas = canvas[y1:y2, x1:x2]
         print(f"  trimmed to {canvas.shape[1]}x{canvas.shape[0]}")
 
-    out = frames.OUT / "montage"
+    out = frames.MONTAGE
     out.mkdir(parents=True, exist_ok=True)
     stem = out / (f"beads_row_{n}_s{int(step)}" if p["horizontal"]
                   else f"beads_radial_{n}")

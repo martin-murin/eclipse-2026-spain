@@ -178,8 +178,8 @@ def main(argv):
 
     fs = sorted(frames.CALIBRATED.glob("*.fit"))
     name = (argv[argv.index("--name") + 1] if "--name" in argv
-            else ("processed-clean" if p["clean"] else "processed"))
-    dest = frames.OUT / name
+            else ("clean" if p["clean"] else "default"))
+    dest = frames.PROCESSED / name
     dest.mkdir(parents=True, exist_ok=True)
     corona = None
     if p["clean"]:

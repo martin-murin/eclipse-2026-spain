@@ -101,7 +101,7 @@ def main(argv):
     if "--no-labels" in argv:
         p["labels"] = 0
     src = frames.OUT / (argv[argv.index("--src") + 1] if "--src" in argv
-                        else "processed")
+                        else "processed/default")
     fs = sorted(src.glob("*.fit"))
     if not fs:
         raise SystemExit(f"  nothing in {src}")
@@ -167,7 +167,7 @@ def main(argv):
             d.text((8, th - 27), t, font=font, fill=(255, 210, 140))
         sheet.paste(im, ((i % cols) * (tw + gap), (i // cols) * (th + gap)))
 
-    out = frames.OUT / "montage"
+    out = frames.MONTAGE
     out.mkdir(parents=True, exist_ok=True)
     stem = out / f"beads_{cols}x{rows}"
     sheet.save(stem.with_suffix(".jpg"), quality=94, subsampling=0)

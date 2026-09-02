@@ -49,13 +49,13 @@ def main(argv):
             p[k] = float(argv[argv.index(f) + 1])
 
     src = frames.OUT / (argv[argv.index("--src") + 1] if "--src" in argv
-                        else "processed")
+                        else "processed/default")
     fs = sorted(src.glob("*.fit"))
     if not fs:
         raise SystemExit(f"  nothing in {src} -- run 03_process.py")
     name = "beads" if src.name == "processed" else f"beads_{src.name.split('-',1)[1]}"
 
-    out = frames.OUT / "video"
+    out = frames.VIDEO
     out.mkdir(parents=True, exist_ok=True)
     h, w = fitsio.read(fs[0])[0].shape[1:]
     print(f"  {len(fs)} frames, {w}x{h}, {SPAN_S:g} s of real time")

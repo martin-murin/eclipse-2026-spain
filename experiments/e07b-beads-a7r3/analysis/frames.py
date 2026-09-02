@@ -20,10 +20,21 @@ OUT = EXPERIMENT / "out"
 SCRATCH = OUT / "scratch"          # Siril working dirs -- delete freely
 MASTERS = OUT / "masters"          # master bias
 CALIBRATED = OUT / "calibrated"    # the 37 lights, calibrated, linear
-PROCESSED = OUT / "processed"      # aligned, cropped, stretched -- the deliverable
+# One subdirectory per variant, not one sibling directory per variant. These
+# are frame SEQUENCES -- the renders glob a directory in order -- so the frame
+# names have to stay identical across variants, which rules out encoding the
+# crop in the filename. `processed-wide/` as a sibling put a parameter value in
+# a directory name, the thing params.txt exists to avoid.
+PROCESSED = OUT / "processed"      # processed/<variant>/, each with params.txt
 SHIFTS = OUT / "shifts.json"       # measured once, applied on the fly
-PREVIEW = OUT / "preview"
-FIGURES = OUT / "figures"        # measured figures -- regenerated, never hand-edited
+# Everything analysis/renders/ produces lands under out/renders/, one subdir
+# per kind, so the two halves map onto each other. Nothing here is hand-made --
+# every file rebuilds from processed/ -- which is why this experiment has no
+# final/ the way e07a does. That absence is the informative part.
+RENDERS = OUT / "renders"
+FIGURES = RENDERS / "figures"    # measured figures
+VIDEO   = RENDERS / "video"
+MONTAGE = RENDERS / "montage"
 
 # The flat is shared with e07a: same body, same lens, same f/8 at 500 mm, and
 # there was no time to shoot a second set. A flat is a map of the optics, so it

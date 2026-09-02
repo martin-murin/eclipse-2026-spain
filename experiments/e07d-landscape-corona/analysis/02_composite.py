@@ -39,6 +39,7 @@ from scipy.ndimage import gaussian_filter
 HERE = Path(__file__).resolve().parent
 EXP = HERE.parent
 OUT = EXP / "out"
+DATA = EXP / "data"
 sys.path.insert(0, str(HERE))
 import importlib
 L = importlib.import_module("01_layer") if False else None       # noqa: F841
@@ -86,8 +87,7 @@ def main(argv):
     add = "--add" in argv
 
     Image.MAX_IMAGE_PIXELS = None
-    phone = next(q for q in (EXP / "20260812_203051.jpg",
-                             OUT / "20260812_203051.jpg") if q.exists())
+    phone = DATA / "20260812_203051.jpg"
     base0 = np.asarray(Image.open(phone).convert("RGB"), np.float32) / 255.0
     H, W = base0.shape[:2]
 

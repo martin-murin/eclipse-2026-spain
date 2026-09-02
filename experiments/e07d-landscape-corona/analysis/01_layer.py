@@ -57,9 +57,10 @@ import fitsio                                                   # noqa: E402
 
 E07A = EXP.parent / "e07a-corona-hdr" / "out"
 # the landscape, wherever it sits: the experiment root or out/
-PHONE = next((q for q in (EXP / "20260812_203051.jpg",
-                          EXP / "out" / "20260812_203051.jpg") if q.exists()),
-             EXP / "20260812_203051.jpg")
+# The phone frame is INPUT, not output. It sat in out/ for a while, which is
+# why this used to search two locations for it; an input in an output directory
+# is also a file that a "delete out/ and rebuild" would destroy for good.
+PHONE = EXP / "data" / "20260812_203051.jpg"
 OUT = EXP / "out"
 
 SUN_XY = (1838.0, 1330.0)       # the eclipsed sun in the phone frame

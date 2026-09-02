@@ -36,7 +36,29 @@ timing figure here depends on it.
 |---|---|
 | `data/` | symlink to `data/e07b-beads-a7r3/` — 37 lights, 26 bias, `MANIFEST.csv` |
 | `analysis/` | `01`–`03` are a chain; `renders/` is not |
-| `out/` | `calibrated/` linear, `processed/` the deliverable, `figures/`, `video/`, `montage/` |
+| `out/` | see below |
+
+```
+out/
+  masters/            master bias
+  calibrated/         the 37 lights, calibrated, linear
+  processed/          one subdirectory per variant, each with params.txt
+    default/            1200x900, the crop the video and montages use
+    wide/               1800x1800, whole disc — what radial.py needs
+  renders/            everything analysis/renders/ produces
+    figures/  video/  montage/
+  scratch/            Siril working dirs, deleted after each run
+```
+
+`out/renders/` mirrors `analysis/renders/` one-to-one. There is **no `final/`**
+here, and that absence is informative: unlike e07a, nothing in this experiment
+was finished by hand, so every file above rebuilds from `calibrated/`.
+
+Variants of `processed/` are subdirectories rather than sibling directories,
+because these are frame *sequences* — the renders glob a directory in order, so
+frame names have to stay identical across variants and the crop cannot go in the
+filename. It went in a sibling's name (`processed-wide/`) for a while, which put
+a parameter value somewhere `params.txt` could not correct.
 
 **The flat comes from e07a.** Same body, same lens, same f/8 at 500 mm, and
 there was no time to shoot a second set. A flat is a map of the optics, so it
