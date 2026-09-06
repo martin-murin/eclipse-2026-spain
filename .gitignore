@@ -27,7 +27,13 @@ data/*/jpeg/
 
 # ─── finished images ─────────────────────────────────────────────────────────
 # Deliberately empty until something is final; large when it is not.
-export/
+#
+# `export/*` rather than `export/`, so the README can be un-ignored below. A
+# directory pattern cannot be negated into -- the same reason `data/*/raw/` is
+# written the way it is. The pixels are archived; the record of what was
+# published travels with the repo.
+export/*
+!export/README.md
 
 # ─── by extension, wherever they turn up ─────────────────────────────────────
 *.fit
