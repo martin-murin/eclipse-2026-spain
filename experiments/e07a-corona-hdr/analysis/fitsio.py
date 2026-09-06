@@ -11,7 +11,7 @@ DTYPES = {8: "u1", 16: ">i2", 32: ">i4", -32: ">f4", -64: ">f8"}
 
 def header(fh):
     """Read 2880-byte blocks of 80-char cards until END."""
-    cards = {}
+    cards = {"HISTORY": []}
     while True:
         block = fh.read(2880)
         if not block:
@@ -20,7 +20,13 @@ def header(fh):
             card = block[i:i + 80].decode("ascii", "replace")
             if card.startswith("END"):
                 return cards
-            if "=" in card:
+            # HISTORY carries no "=", so a keyword-only reader drops it -- and
+            # it is where Siril records what it did: the stretch and its
+            # parameters, SCNR, the stacking rejection. Kept as a list, in the
+            # order written, because the order is the sequence of operations.
+            if card.startswith("HISTORY"):
+                cards["HISTORY"].append(card[8:].strip())
+            elif "=" in card:
                 cards[card[:8].strip()] = card[9:].split("/")[0].strip()
 
 
