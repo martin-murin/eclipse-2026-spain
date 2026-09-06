@@ -84,14 +84,16 @@ rung. None of that exists here: one exposure, one burst, 37 frames.
 
 ### Alignment is the load-bearing step
 
-The camera wandered **144 px horizontally and 129 px vertically** across the
+The camera wandered **144 px horizontally and 129 px vertically**
+(`beads.align.wander_x_px`, `beads.align.wander_y_px`) across the
 8 seconds — wind on a long lens. Viewed as a sequence the beads jump around;
 none of that motion is real.
 
 Registration fits the **lunar disc**, not the beads, because the beads are the
 thing being measured and must not be assumed stationary. The disc is invisible
 to a naive fit at this exposure, but blurring by 8 px makes the limb tractable:
-the fit lands on a mean radius of 505.6 px with a median deviation of 2.45 px.
+the fit lands on a mean radius of 505.6 px with a median deviation of 2.45 px
+(`beads.disc_r_px`, `beads.disc_fit_dev_px`).
 Shifts are measured once into `out/shifts.json` and applied on the fly, so no
 resampled intermediate is ever stored.
 

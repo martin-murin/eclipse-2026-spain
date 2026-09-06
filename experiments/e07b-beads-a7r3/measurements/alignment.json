@@ -1,0 +1,9 @@
+{
+ "source": "lunar disc fit per frame, 02_align.py",
+ "frames": 37,
+ "blur_px": 8,
+ "wander_x_px": 143.8,
+ "wander_y_px": 128.9,
+ "disc_r_px": 505.58,
+ "fit_dev_median_px": 2.45
+}

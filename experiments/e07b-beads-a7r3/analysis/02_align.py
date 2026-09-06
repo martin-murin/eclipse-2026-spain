@@ -111,6 +111,24 @@ def main(argv):
          "note": "dy,dx to ADD to each frame to bring it to centre_mean",
          "fits": fits, "shifts_dy_dx": shifts}, indent=1))
     print(f"  -> {frames.SHIFTS}")
+
+    # shifts.json is per-frame working data and lives in out/, which is not
+    # tracked. The four numbers anyone quotes from it -- the wander, the disc
+    # radius, the fit quality -- go somewhere that is, so a claim can re-derive
+    # them without re-fitting 37 discs. See record/extract/alignment.py.
+    dy = [v[0] for v in shifts.values()]; dx = [v[1] for v in shifts.values()]
+    devs = sorted(f["dev"] for f in fits.values())
+    meas = frames.EXPERIMENT / "measurements"
+    meas.mkdir(exist_ok=True)
+    (meas / "alignment.json").write_text(json.dumps({
+        "source": "lunar disc fit per frame, 02_align.py",
+        "frames": len(fits), "blur_px": blur,
+        "wander_x_px": round(max(dx) - min(dx), 1),
+        "wander_y_px": round(max(dy) - min(dy), 1),
+        "disc_r_px": round(float(a[:, 2].mean()), 2),
+        "fit_dev_median_px": round(devs[len(devs) // 2], 2),
+    }, indent=1) + "\n")
+    print(f"  -> {(meas / 'alignment.json').relative_to(frames.EXPERIMENT)}")
     return 0
 
 

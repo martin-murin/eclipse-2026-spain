@@ -1,0 +1,8 @@
+{
+ "source": "azimuthal profile of all_masked.fit, renders/profile.py",
+ "sky_crossover_rsun": 2.67,
+ "falloff_to_crossover": 81.0,
+ "brightest_pa_deg": 170.0,
+ "faintest_pa_deg": 55.0,
+ "asymmetry_ratio": 2.13
+}

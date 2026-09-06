@@ -140,6 +140,20 @@ def main(argv):
     else:
         print(f"  falls {drop:.0f}x from the limb to {p['rmax']:.1f} solar radii")
 
+    # the two numbers the finding quotes, committed so they can be claims
+    import json as _json
+    meas = frames.EXPERIMENT / "measurements"
+    meas.mkdir(exist_ok=True)
+    (meas / "corona-profile.json").write_text(_json.dumps({
+        "source": f"azimuthal profile of {src.name}, renders/profile.py",
+        "sky_crossover_rsun": round(float(r_floor), 2) if np.isfinite(r_floor) else None,
+        "falloff_to_crossover": round(float(drop_c), 0) if np.isfinite(r_floor) else None,
+        "brightest_pa_deg": round(float(pa_hi), 0),
+        "faintest_pa_deg": round(float(pa_lo), 0),
+        "asymmetry_ratio": round(float(np.nanmax(bright) / np.nanmin(bright)), 2),
+    }, indent=1) + "\n")
+    print(f"  -> {(meas / 'corona-profile.json').relative_to(frames.EXPERIMENT)}")
+
     frames.FIGURES.mkdir(parents=True, exist_ok=True)
     fig, ax = plt.subplots(figsize=(10, 6.6))
     ax.fill_between(ctr, p10, p90, color="#4477aa", alpha=.22,
