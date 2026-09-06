@@ -103,6 +103,7 @@ from pathlib import Path
 import numpy as np
 from scipy.ndimage import map_coordinates, uniform_filter1d
 
+import constants
 import discfit
 import fitsio
 import frames
@@ -455,7 +456,7 @@ def main(argv):
     # plainly: "add a black disk to mask misalignments." Slightly inside the
     # fitted radius, to leave the chromosphere visible.
     if p["mask_disc"]:
-        out[:, rad < p["rdisc"] * 0.985] = 0.0
+        out[:, rad < p["rdisc"] * constants.MASK_FRACTION] = 0.0   # D06
     lo, hi = float(out.min()), float(np.percentile(out[out > 0], 99.99))
     out = np.clip(out / hi * 0.9, 0, 1).astype(np.float32)
 

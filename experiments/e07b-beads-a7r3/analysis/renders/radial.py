@@ -3,7 +3,8 @@
 
     python3 analysis/renders/radial.py                    8 phases, default spacing
     python3 analysis/renders/radial.py --n 6 --step 260
-    python3 analysis/renders/radial.py --patch 560 --centre DSC07227
+    python3 analysis/renders/radial.py --patch 560 --centre-gain 1.4
+    python3 analysis/renders/radial.py --src processed/default
 
 The arrangement in Petr Horalek's C2/C3 composites, reduced to the half this
 data has: a central image of the eclipse, and the successive bead phases laid

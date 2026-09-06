@@ -75,3 +75,6 @@ DISC_R = 508.12
 MAGNITUDE = 1.0158
 PX_PER_SOLAR_RADIUS = 500.22
 EARTH_PX = 9.16
+
+# how far inside the fitted radius the disc is masked -- D06
+MASK_FRACTION = 0.985

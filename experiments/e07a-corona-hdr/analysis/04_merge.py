@@ -243,9 +243,9 @@ def build_envelope(p):
     shifts = load_shifts()
     data = {r: load_rung(r, shifts) for r in ORDER}
     # EXP is what every rung is divided by to reach a common photometric scale.
-    # Nominal by default; --measured-ratios reads it off the overlaps instead.
-    # Measured by default. Nominal exposure ratios leave the rungs disagreeing
-    # by a few percent where their weights cross, which prints a faint ring
+    # Measured by default; --nominal-ratios uses the EXIF values instead.
+    # Nominal ratios leave the rungs disagreeing by a few percent where their
+    # weights cross, which prints a faint ring
     # around the inner corona; measuring the ratio from each overlap makes them
     # agree there by construction and cuts that artifact by about a quarter.
     # Whether the discrepancy is really the shutter is not established -- stack
