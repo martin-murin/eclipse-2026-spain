@@ -4,7 +4,13 @@
     python3 analysis/renders/beadmap.py
     python3 analysis/renders/beadmap.py --bins 720 --rin 0.96 --rout 1.06
 
-Writes out/figures/bead-map.png.
+Writes out/renders/figures/bead-map.png, and the numbers behind it to
+measurements/c3-timing.json -- which is TRACKED while the figure is not.
+
+  The figure needs 18 GB of calibrated frames and a few minutes to make. A
+  claim cannot depend on that being re-run, so the measurement is reduced to
+  its numbers and committed, exactly as the camera probes commit their logs.
+  record/extract/analysis.py reads it; record/verify.py checks it re-derives.
 
 WHAT THIS MEASURES
 
@@ -149,6 +155,39 @@ def main(argv):
     print(f"  limb relief: rms {rms*1000:.0f} ms, "
           f"range {np.nanmin(resid[active])*1000:.0f} to "
           f"{np.nanmax(resid[active])*1000:.0f} ms")
+
+    # geometric C3: the smooth-limb tangency, not the first bead. Light through
+    # a deep valley arrives BEFORE contact -- 0.8 s before, here -- so the
+    # earliest bead is the wrong quantity to compare against a predicted C3,
+    # which refers to a mean limb. The cubic has the topography removed already.
+    grid = np.linspace(pa_deg[active].min(), pa_deg[active].max(), 4000)
+    tr = np.polyval(pf, grid)
+    kmin = int(np.argmin(tr))
+    t_c3, pa_c3 = float(tr[kmin]), float(grid[kmin])
+    i_first = int(np.nanargmin(first[active]))
+    t_bead = float(np.nanmin(first[active]))
+    pa_bead = float(pa_deg[active][i_first])
+    print(f"  first bead   t+{t_bead:.2f} s at PA {pa_bead:.0f}")
+    print(f"  geometric C3 t+{t_c3:.2f} s at PA {pa_c3:.0f}  (smooth limb)")
+
+    import csv as _csv
+    rows = [r for r in _csv.DictReader(open(frames.MANIFEST))
+            if r["frame_type"] == "light"]
+    meas = frames.EXPERIMENT / "measurements"
+    meas.mkdir(exist_ok=True)
+    (meas / "c3-timing.json").write_text(json.dumps({
+        "source": "e07b bead map -- limb brightness by position angle",
+        "frames": len(names),
+        "frame_interval_s": round(DT, 4),
+        "first_frame_camera_clock": rows[0]["timestamp_camera"],
+        "first_bead_s": round(t_bead, 2),
+        "first_bead_pa_deg": round(pa_bead, 1),
+        "c3_smooth_limb_s": round(t_c3, 2),
+        "c3_pa_deg": round(pa_c3, 1),
+        "limb_relief_rms_ms": round(float(rms) * 1000, 0),
+        "limb_arc_deg": round(float(active.sum() * 360.0 / bins), 1),
+    }, indent=1) + "\n")
+    print(f"  -> {(meas / 'c3-timing.json').relative_to(frames.EXPERIMENT)}")
 
     fig, ax = plt.subplots(3, 1, figsize=(11, 11), height_ratios=[3, 2, 2], sharex=True)
     ax[0].imshow(Mn[:, sel] ** 0.5, aspect="auto", origin="lower", cmap="inferno",

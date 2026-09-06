@@ -335,6 +335,19 @@ def main(argv):
         p["cx"], p["cy"], p["rdisc"] = float(fcx), float(fcy), float(fr)
         print(f"  disc fitted on {REF}: centre=({fcx:.0f},{fcy:.0f})  r={fr:.0f}"
               f"  median|dev|={np.median(np.abs(dev)):.1f} px\n")
+
+        # The comment above says an automated pipeline must not carry a measured
+        # number as a literal -- but four other scripts had copied this one out
+        # of a params sidecar, because out/ is not tracked and there was nowhere
+        # else to read it from. This is that place: small, committed, and turned
+        # into claims by record/extract/geometry.py.
+        meas = frames.EXPERIMENT / "measurements"
+        meas.mkdir(exist_ok=True)
+        (meas / "disc-geometry.json").write_text(json.dumps({
+            "source": f"disc fit on the {REF} stack, 04_merge.py",
+            "cx": p["cx"], "cy": p["cy"], "r_px": p["rdisc"],
+            "median_abs_dev_px": round(float(np.median(np.abs(dev))), 2),
+        }, indent=1) + "\n")
         del probe
 
     shifts = load_shifts()

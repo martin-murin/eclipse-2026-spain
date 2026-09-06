@@ -53,6 +53,7 @@ from scipy.ndimage import rotate as ndrotate, zoom
 HERE = Path(__file__).resolve().parent
 EXP = HERE.parent
 sys.path.insert(0, str(EXP.parent / "e07a-corona-hdr" / "analysis"))
+import constants                                                # noqa: E402
 import fitsio                                                   # noqa: E402
 
 E07A = EXP.parent / "e07a-corona-hdr" / "out"
@@ -65,8 +66,8 @@ OUT = EXP / "out"
 
 SUN_XY = (1838.0, 1330.0)       # the eclipsed sun in the phone frame
 SUN_R = 11.1                    # lunar radius there, from 23 mm equivalent
-A_C = (3912.380511906374, 2575.8928417152288)
-A_R = 508.11978806221833
+A_C = (constants.DISC_CX, constants.DISC_CY)   # e07a's disc, via its constants.py
+A_R = constants.DISC_R
 ROTATE = 265.0                  # measured, see the docstring
 SCALES = (1, 2, 3, 5)
 

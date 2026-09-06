@@ -39,6 +39,7 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 EXP = HERE.parent
 sys.path.insert(0, str(EXP / "e07b" / "analysis"))
+import constants                                                # noqa: E402
 import fitsio                                                   # noqa: E402
 
 E07A = EXP / "e07a" / "out"
@@ -46,7 +47,7 @@ E07B = EXP / "e07b" / "out"
 OUT = EXP / "out"
 
 # Fitted independently in each experiment; see the README.
-A_C = (3912.380511906374, 2575.8928417152288)
+A_C = (constants.DISC_CX, constants.DISC_CY)   # e07a's disc, via its constants.py
 B_C = (3895.8, 2541.1)
 
 DEFAULTS = dict(thr=0.55, grow=18.0, feather=26.0, gain=1.0,

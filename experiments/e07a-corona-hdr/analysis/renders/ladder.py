@@ -42,7 +42,7 @@ import fitsio
 import frames
 
 DEFAULTS = dict(half=2.7, px=440, gamma=0.45, pad=14, label=34)
-CX, CY, R = 3912.38, 2575.89, 508.12
+CX, CY, R = constants.DISC_CX, constants.DISC_CY, constants.DISC_R
 
 WHAT = {
     "ev-06": "chromosphere,\nprominences",

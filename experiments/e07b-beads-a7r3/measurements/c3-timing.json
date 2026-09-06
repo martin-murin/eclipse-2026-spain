@@ -1,0 +1,12 @@
+{
+ "source": "e07b bead map -- limb brightness by position angle",
+ "frames": 37,
+ "frame_interval_s": 0.2222,
+ "first_frame_camera_clock": "2026-08-12T20:29:31",
+ "first_bead_s": 2.89,
+ "first_bead_pa_deg": 335.0,
+ "c3_smooth_limb_s": 3.67,
+ "c3_pa_deg": 335.4,
+ "limb_relief_rms_ms": 518.0,
+ "limb_arc_deg": 36.5
+}

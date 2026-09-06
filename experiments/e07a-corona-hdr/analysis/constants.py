@@ -65,3 +65,13 @@ FOCAL_MM = 500.0
 CAMERA = 'ILCE-7RM3'
 BURSTS = 12
 EV_STEP = 3.0
+
+# eclipse geometry, fitted on the merge (see record/extract/geometry.py).
+# The disc is the MOON; the scale below is against the SUN, and the two
+# differ by this eclipse's magnitude. Import these -- do not copy them.
+DISC_CX = 3912.381
+DISC_CY = 2575.893
+DISC_R = 508.12
+MAGNITUDE = 1.0158
+PX_PER_SOLAR_RADIUS = 500.22
+EARTH_PX = 9.16

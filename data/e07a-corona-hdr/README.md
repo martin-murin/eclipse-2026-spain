@@ -46,44 +46,24 @@ The capture window and the site's local circumstances are in
 
 ## MANIFEST.csv — the columns
 
-One row per frame, 22 columns, in three groups.
+One row per frame, 22 columns. Most are EXIF — `file`, `frame_type`, `shutter`,
+`shutter_s`, `aperture`, `iso`, `focal_mm`, `camera`, `timestamp_camera`,
+`bytes` — read from the files and verified against them by
+`record/checks/manifest.py`. `experiment`, `session`, `source` are provenance.
 
-**Measured** — read from the file, and verified against it by
-`record/checks/manifest.py`:
-
-| | |
-|---|---|
-| `file` | path relative to this directory |
-| `frame_type` | light / dark / flat / flat_dark / bias |
-| `shutter_s` `aperture` `iso` `focal_mm` | from EXIF |
-| `camera` | EXIF model string, e.g. `ILCE-7RM3` |
-| `timestamp_camera` | EXIF capture time, uncorrected |
-| `bytes` | file size |
-
-**Structural** — how the capture was organised. Not verifiable from a file,
-but not a judgement either:
+The rest carry what the files cannot:
 
 | | |
 |---|---|
-| `experiment` `session` `source` | provenance |
-| `burst` | which of the 12 bracket firings. The shared clock across rungs: burst N is the same moment in every rung, which is how frames are matched between them |
+| `burst` | which of the 12 bracket firings. Burst N is the same moment in every rung — this is how frames are matched between rungs |
 | `rung` `ev_offset` | position in the 5-frame bracket |
-| `shutter` | the human-readable form, e.g. `1/60` |
-
-**Chosen** — human judgement. Nothing in the files could confirm or deny these,
-and they are the part of this dataset that could not be reconstructed:
-
-| | |
-|---|---|
-| `exclude` | true = drop this frame everywhere. Set after inspecting frames at full resolution. Burst 1 is excluded for a reason visible in the frame: it still contains the diamond ring (F07) |
-| `reference` | true = the frame the rung was aligned against. Exactly one per rung, chosen by eye as the sharpest. This matters: an arbitrary choice produced a visible ring artefact in the merged result on two rungs |
-| `timestamp_true` `clock_offset_s` | corrected time, where the offset is known; blank where it is not. Belongs here rather than with the measured columns because the 135 s offset is a choice, not a reading — see Known issues |
+| `exclude` | true = drop this frame everywhere, with the reason in `exclude_reason`. Judged by eye at full resolution — 4 frames from burst 1 still show the diamond ring (F07), the other 16 are blurred by wind on a long lens |
+| `reference` | true = the frame its rung was aligned against, one per rung, chosen by eye as the sharpest. An arbitrary choice produced a visible ring artefact on two rungs |
+| `timestamp_true` `clock_offset_s` | corrected time; blank where the offset is unknown |
 | `exclude_reason` `notes` | free text |
 
-`checks/manifest.py` validates the measured columns against EXIF, and checks the
-chosen ones for self-consistency — one reference per rung, references on lights
-only, never both reference and excluded, booleans spelled `true`/`false`.
-
+`checks/manifest.py` also checks these for self-consistency — one reference per
+rung, on lights only, never both reference and excluded.
 
 ## Calibration pairing
 
@@ -104,48 +84,34 @@ twilight sky at the same f/8 and 500 mm as the lights.
   brighter than the corona and floods the inner region with glare, so burst 1 is
   excluded from the corona stacks. It is the best frame in the set for the
   diamond ring itself.
-- **`focal_mm` is not constant across the set**: 500 mm on lights and flats,
-  150 mm on flat-darks, 467 mm on bias. Only the flats need to match the lights,
-  and they do. The others are capped-lens frames where the zoom position has no
-  effect on what the sensor records.
-- **Flats are on the bright side** (~0.85 mean in the preview JPEGs, a few
-  hundredths of a percent of pixels clipped). Usable, but not ideally exposed.
-- **`flat-darks/` and the ISO 100 bias were shot on 15 August**, three days
-  after the event. Fine for these frame types — bias and very short darks are
-  temperature-insensitive — but note the date gap.
-- **Camera clock.** It ran ~135 s behind real time on 12 August, and drifted
-  further before the 15th. `timestamp_camera` is the untouched EXIF value;
-  `timestamp_true` carries the correction where it is known and is **blank
-  where it is not**. Nothing in the RAW files has been modified.
+- **Camera clock ran 135.8 ± 0.5 s behind real time**, measured by comparing
+  third contact in the e07b bead sequence against the C3 predicted for the site
+  coordinates (F16). `timestamp_camera` is the untouched EXIF value;
+  `timestamp_true` adds the correction, and is blank where the offset is not
+  known. Nothing in the RAW files has been modified.
 
-  The 135 s is *assumed, not measured*: no independent clock was recorded, so
-  the offset was set by taking the first light frame as C2 (D04). Differences
-  between timestamps are sound; absolute times inherit that assumption, and
-  cannot be used to argue when the run started — that is what makes the run's
-  timing circular from the timestamps alone, and why F07 settles it from the
-  pixels instead.
+## Notes on the calibration set
+
+None of this affects using the data. It is written down so that the numbers in
+the manifest are not a surprise, not because anything needs fixing.
+
+- **Everything in this set is ISO 400** — lights, darks, flats, flat-darks and
+  bias alike. (e07b is the ISO 100 run; the two are easy to mix up.)
+- **`focal_mm` varies**: 500 mm on lights and flats, 150 mm on flat-darks,
+  467 mm on bias. Only the flats have to match the lights, and they do. The rest
+  are capped-lens frames, where zoom position changes nothing the sensor records.
+- **`flat-darks/` were shot on 15 August**, three days after the event. Bias and
+  very short darks are temperature-insensitive, so the gap does not matter.
+- **The flats are on the bright side** — 0.86 mean in the previews, with no
+  meaningful clipping. Usable; not ideally exposed.
 
 ## About `jpeg/`
 
-**Previews, not data.** Downscaled and re-compressed so the set stays browsable:
-lights and flats at 3000px q88, darks/flat-darks/bias at 1600px q82. That takes
-the whole set from 3.9 GB to ~136 MB with no loss that matters for looking at a
-frame -- a dark frame is almost pure noise, and noise is what JPEG compresses
-worst, so full-resolution previews of it cost 49 MB each to show nothing.
-
-Nothing downstream should read these. Delete them freely; regenerate with:
-
-```
-method/lib/raw2preview.sh data/<experiment>
-```
-
-The RAWs are the data and are never touched.
+Previews, not data — downscaled and recompressed so the set stays browsable
+(137 MB against 16 GB of RAW). Nothing downstream reads them. Delete freely;
+regenerate with `method/lib/raw2preview.sh data/<experiment>`.
 
 ## Verifying
 
-```
-python3 record/checks/manifest.py data/e07a-corona-hdr
-```
-
-Checks every listed file exists, sizes match, EXIF matches the manifest, and no
-file on disk is missing from it. Needs nothing but Python.
+`python3 record/checks/manifest.py data/e07a-corona-hdr` — checks every listed
+file exists, sizes and EXIF match, and nothing on disk is missing from it.

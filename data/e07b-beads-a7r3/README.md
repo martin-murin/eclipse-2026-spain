@@ -44,27 +44,17 @@ release materialises the copy so this folder stands alone.
   objects are not. Expect to lift these in processing.
 - The brightest instant of the diamond ring is likely clipped regardless. Normal
   for this subject.
-- **Camera clock** ran ~135 s behind on 12 August; the 15 August bias frames have
-  a larger, unmeasured offset. See `timestamp_true` — blank means unknown.
+- **Camera clock ran 135.8 ± 0.5 s behind real time**, measured from this
+  sequence: it spans third contact, which is predicted independently from the
+  site coordinates (F16). `timestamp_true` carries the correction; blank means
+  unknown.
 
 ## About `jpeg/`
 
-**Previews, not data.** Downscaled and re-compressed so the set stays browsable:
-lights and flats at 3000px q88, darks/flat-darks/bias at 1600px q82. That takes
-the whole set from 1.35 GB to ~68 MB with no loss that matters for looking at a
-frame -- a dark frame is almost pure noise, and noise is what JPEG compresses
-worst, so full-resolution previews of it cost 49 MB each to show nothing.
-
-Nothing downstream should read these. Delete them freely; regenerate with:
-
-```
-method/lib/raw2preview.sh data/<experiment>
-```
-
-The RAWs are the data and are never touched.
+Previews, not data — downscaled and recompressed so the set stays browsable
+(69 MB against 5.1 GB of RAW). Nothing downstream reads them. Delete freely;
+regenerate with `method/lib/raw2preview.sh data/<experiment>`.
 
 ## Verifying
 
-```
-python3 record/checks/manifest.py data/e07b-beads-a7r3
-```
+`python3 record/checks/manifest.py data/e07b-beads-a7r3`

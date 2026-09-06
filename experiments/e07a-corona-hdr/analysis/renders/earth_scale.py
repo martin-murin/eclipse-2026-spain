@@ -55,14 +55,18 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy.ndimage import gaussian_filter
 
+import constants
 import discfit
 import frames
 
 Image.MAX_IMAGE_PIXELS = None
 
-DISC_R = 508.11978806221833          # lunar radius, measured in 04_merge.py
-DISC_C = (3912.380511906374, 2575.8928417152288)
-MAGNITUDE = 1.0158                   # Moon radius / Sun radius, this eclipse
+# From constants.py, which is generated from the claim registry, which reads
+# the fit 04_merge.py wrote. Copying these was how five literals of one
+# measurement ended up across four experiments.
+DISC_R = constants.DISC_R
+DISC_C = (constants.DISC_CX, constants.DISC_CY)
+MAGNITUDE = constants.MAGNITUDE      # Moon radius / Sun radius, this eclipse
 SUN_KM, EARTH_KM = 696000.0, 12742.0
 NATIVE_RSUN = DISC_R / MAGNITUDE     # px per solar radius, frames as shot
 DIAMOND_RSUN = 496.0 / MAGNITUDE     # measured in the diamond-ring edit itself
