@@ -5,8 +5,8 @@ the corona. The deepest dataset of the expedition, and the one the other
 experiments borrow from.
 
 **12 August 2026, 20:30:09–20:31:17 CEST** — 68 s of the 102 s of totality,
-from 40°57'00.6"N 1°25'30.7"W. Sony A7R III, 500 mm, f/8, ISO 400, on a
-tripod. Fired over Bluetooth from a laptop, one held shutter press per burst.
+from 40°57'00.6"N 1°25'30.7"W (`site.sexagesimal`, `eclipse.totality_s`).
+Sony A7R III, 500 mm, f/8, ISO 400, on a tripod. Fired over Bluetooth from a laptop, one held shutter press per burst.
 
 ```
 EV −6   1/4000     chromosphere, prominences

@@ -11,19 +11,18 @@ below was verified by adding that offset, not by filename.
 | `run-20260812-194511` | 12 Aug 19:45:14 | pre-flight check, 2 bursts, ~45 min before C2 |
 | `run-20260812-202950` | 12 Aug 20:30:09 | **the eclipse — 60 lights**, 12 bursts |
 | `run-20260812-205702` | 12 Aug 20:57:10 | **60 darks**, 12 bursts, 27 min after totality |
-| `run-20260812-211007` | 12 Aug 21:14:12 | 60 flats — **rejected, not in this dataset** |
+| `run-20260812-211007` | 12 Aug 21:14:12 | a flat attempt, not used |
 
 ## Two things these logs record that nothing else does
 
 **Totality ran 12 bursts, not the 16 the rehearsal achieved.** The rehearsal used
 `dur=95.0`; the eclipse run used `dur=72.0`. Fewer, but every one complete.
 
-**The rejected flats.** `run-20260812-211007` fired a normal 12x5 bracket at the
-twilight sky and produced DSC07440-07499. Those were discarded — a bracketed
-flat is mostly useless, since only the correctly-exposed rung is usable. The
-flats actually kept (DSC07534-07566) were shot by hand at a single exposure,
-which is why they are 33 frames in 4 seconds rather than 60 across 72. They
-still live in `eclipse-test/captures/raw` and are not part of `data/`.
+**Why the flats were shot by hand.** `run-20260812-211007` fired the usual 12x5
+bracket at the twilight sky, which is the wrong shape for a flat — only the
+correctly-exposed rung of a bracket is usable, so the run was abandoned. The
+flats in `data/` (DSC07534-07566) were taken by hand at a single exposure
+instead, which is why they are 33 frames in 4 seconds rather than 60 across 72.
 
 ## Not here
 
