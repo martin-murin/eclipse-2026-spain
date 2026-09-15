@@ -1,0 +1,2 @@
+file,frame_type,experiment,shutter_s,aperture,iso,camera,timestamp_camera,timestamp_true,clock_offset_s,bytes,duration_s,width,height,fps,codec,exclude,exclude_reason,notes
+raw/video/S1120002.MP4,video,e05-flash-spectrum,,,,Panasonic,2026-08-12T20:27:03,2026-08-12T20:24:15,-168,3983833192,704.16,1920,1080,50,h264,false,,
