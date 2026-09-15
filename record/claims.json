@@ -1,0 +1,636 @@
+{
+  "claims": {
+    "beads.align.blur_px": {
+      "value": 8,
+      "source": "record/extract/alignment.py"
+    },
+    "beads.align.wander_x_px": {
+      "value": 143.8,
+      "source": "record/extract/alignment.py"
+    },
+    "beads.align.wander_y_px": {
+      "value": 128.9,
+      "source": "record/extract/alignment.py"
+    },
+    "beads.disc_fit_dev_px": {
+      "value": 2.45,
+      "source": "record/extract/alignment.py"
+    },
+    "beads.disc_r_px": {
+      "value": 505.58,
+      "source": "record/extract/alignment.py"
+    },
+    "camera.ble.adapter_present": {
+      "value": true,
+      "source": "record/extract/camera.py"
+    },
+    "camera.ble.camera_accepts_us": {
+      "value": "none",
+      "source": "record/extract/camera.py"
+    },
+    "camera.ble.camera_advertising": {
+      "value": true,
+      "source": "record/extract/camera.py"
+    },
+    "camera.ble.os_bonded": {
+      "value": true,
+      "source": "record/extract/camera.py"
+    },
+    "camera.ble.proof": {
+      "value": "none",
+      "source": "record/extract/camera.py"
+    },
+    "camera.ble_link.log": {
+      "value": "ble-link-20260823-144912.log",
+      "source": "record/extract/camera.py"
+    },
+    "camera.capture.changed_landed": {
+      "value": 6,
+      "source": "record/extract/camera.py"
+    },
+    "camera.capture.download_bytes": {
+      "value": 511703040,
+      "source": "record/extract/camera.py"
+    },
+    "camera.capture.download_landed": {
+      "value": 6,
+      "source": "record/extract/camera.py"
+    },
+    "camera.capture.download_median_s": {
+      "value": 4.23735,
+      "source": "record/extract/camera.py"
+    },
+    "camera.capture.frames_requested": {
+      "value": 6,
+      "source": "record/extract/camera.py"
+    },
+    "camera.capture.plain_landed": {
+      "value": 6,
+      "source": "record/extract/camera.py"
+    },
+    "camera.capture.plain_median_s": {
+      "value": 4.25621,
+      "source": "record/extract/camera.py"
+    },
+    "camera.capture.set_overhead_s": {
+      "value": 1.51494,
+      "source": "record/extract/camera.py"
+    },
+    "camera.capture.set_then_capture_median_s": {
+      "value": 5.77115,
+      "source": "record/extract/camera.py"
+    },
+    "camera.capture.setting_applied": {
+      "value": 6,
+      "source": "record/extract/camera.py"
+    },
+    "camera.capture.trigger_median_s": {
+      "value": 0.154455,
+      "source": "record/extract/camera.py"
+    },
+    "camera.capture.trigger_only_retrieved": {
+      "value": 0,
+      "source": "record/extract/camera.py"
+    },
+    "camera.capture_timing.log": {
+      "value": "capture-timing-20260822-190138.log",
+      "source": "record/extract/camera.py"
+    },
+    "camera.lens.afmf_switch_visible": {
+      "value": true,
+      "source": "record/extract/camera.py"
+    },
+    "camera.lens.aperture_list_tracks_zoom": {
+      "value": false,
+      "source": "record/extract/camera.py"
+    },
+    "camera.lens.focus_limiter_visible": {
+      "value": false,
+      "source": "record/extract/camera.py"
+    },
+    "camera.lens.noisy_properties": {
+      "value": 0,
+      "source": "record/extract/camera.py"
+    },
+    "camera.lens.vc_switch_visible": {
+      "value": false,
+      "source": "record/extract/camera.py"
+    },
+    "camera.lens.widest_aperture_at_150mm": {
+      "value": 1,
+      "source": "record/extract/camera.py"
+    },
+    "camera.lens.widest_aperture_at_500mm": {
+      "value": 1,
+      "source": "record/extract/camera.py"
+    },
+    "camera.lens.zoom_position_visible": {
+      "value": false,
+      "source": "record/extract/camera.py"
+    },
+    "camera.menu.attested_by": {
+      "value": "martin",
+      "source": "record/extract/camera.py"
+    },
+    "camera.menu.control_shot_fired": {
+      "value": true,
+      "source": "record/extract/camera.py"
+    },
+    "camera.menu.fires_while_menu_open": {
+      "value": false,
+      "source": "record/extract/camera.py"
+    },
+    "camera.menu.opens_after_disconnect": {
+      "value": true,
+      "source": "record/extract/camera.py"
+    },
+    "camera.menu.opens_while_ble_connected": {
+      "value": true,
+      "source": "record/extract/camera.py"
+    },
+    "camera.menu_lock.log": {
+      "value": "menu-lock-20260822-180221.log",
+      "source": "record/extract/camera.py"
+    },
+    "camera.ptp.card_visible": {
+      "value": false,
+      "source": "record/extract/camera.py"
+    },
+    "camera.ptp.files_listed": {
+      "value": 0,
+      "source": "record/extract/camera.py"
+    },
+    "camera.ptp.storage_entries": {
+      "value": 0,
+      "source": "record/extract/camera.py"
+    },
+    "camera.ptp_storage.log": {
+      "value": "ptp-storage-20260822-180100.log",
+      "source": "record/extract/camera.py"
+    },
+    "camera.set_then_capture.log": {
+      "value": "set-then-capture-20260822-190330.log",
+      "source": "record/extract/camera.py"
+    },
+    "camera.setconfig.aperture_median_s": {
+      "value": 2.412660915,
+      "source": "record/extract/camera.py"
+    },
+    "camera.setconfig.control_median_s": {
+      "value": 0.604132318,
+      "source": "record/extract/camera.py"
+    },
+    "camera.setconfig.iso_median_s": {
+      "value": 2.42386035,
+      "source": "record/extract/camera.py"
+    },
+    "camera.setconfig.repeats": {
+      "value": 3,
+      "source": "record/extract/camera.py"
+    },
+    "camera.setconfig.shutterspeed_median_s": {
+      "value": 2.433483467,
+      "source": "record/extract/camera.py"
+    },
+    "camera.setconfig.three_median_s": {
+      "value": 7.374717679,
+      "source": "record/extract/camera.py"
+    },
+    "camera.setconfig.two_median_s": {
+      "value": 4.969678738,
+      "source": "record/extract/camera.py"
+    },
+    "camera.setconfig_timing.log": {
+      "value": "setconfig-timing-20260822-184805.log",
+      "source": "record/extract/camera.py"
+    },
+    "camera.usb_aperture_vs_zoom.log": {
+      "value": "usb-aperture-vs-zoom-20260823-145145.log",
+      "source": "record/extract/camera.py"
+    },
+    "camera.usb_lens_visibility.log": {
+      "value": "usb-lens-visibility-20260823-174827.log",
+      "source": "record/extract/camera.py"
+    },
+    "capture.aperture": {
+      "value": 8.0,
+      "source": "record/extract/ladder.py"
+    },
+    "capture.bursts": {
+      "value": 12,
+      "source": "record/extract/ladder.py"
+    },
+    "capture.camera": {
+      "value": "ILCE-7RM3",
+      "source": "record/extract/ladder.py"
+    },
+    "capture.focal_mm": {
+      "value": 500.0,
+      "source": "record/extract/ladder.py"
+    },
+    "capture.iso": {
+      "value": 400,
+      "source": "record/extract/ladder.py"
+    },
+    "clock.anchor": {
+      "value": "first light frame taken as C2",
+      "source": "record/extract/decisions.py"
+    },
+    "clock.c3_measured_after_first_frame_s": {
+      "value": 3.67,
+      "source": "record/extract/analysis.py"
+    },
+    "clock.e01.offset_s": {
+      "value": -1167,
+      "source": "record/extract/clocks.py"
+    },
+    "clock.e01.uncertainty_s": {
+      "value": 21,
+      "source": "record/extract/clocks.py"
+    },
+    "clock.e02_550d.offset_s": {
+      "value": 2,
+      "source": "record/extract/clocks.py"
+    },
+    "clock.e02_550d.uncertainty_s": {
+      "value": 9,
+      "source": "record/extract/clocks.py"
+    },
+    "clock.e02_600d.offset_s": {
+      "value": -3072,
+      "source": "record/extract/clocks.py"
+    },
+    "clock.e02_600d.uncertainty_s": {
+      "value": 4,
+      "source": "record/extract/clocks.py"
+    },
+    "clock.e05.offset_s": {
+      "value": -168,
+      "source": "record/extract/clocks.py"
+    },
+    "clock.e05.uncertainty_s": {
+      "value": 2,
+      "source": "record/extract/clocks.py"
+    },
+    "clock.e06.offset_s": {
+      "value": -52,
+      "source": "record/extract/clocks.py"
+    },
+    "clock.e06.uncertainty_s": {
+      "value": 8,
+      "source": "record/extract/clocks.py"
+    },
+    "clock.offset_measured_pm_s": {
+      "value": 0.5,
+      "source": "record/extract/analysis.py"
+    },
+    "clock.offset_measured_s": {
+      "value": 135.8,
+      "source": "record/extract/analysis.py"
+    },
+    "clock.offset_s": {
+      "value": 135,
+      "source": "record/extract/decisions.py"
+    },
+    "corona.asymmetry_ratio": {
+      "value": 2.13,
+      "source": "record/extract/alignment.py"
+    },
+    "corona.brightest_pa_deg": {
+      "value": 170.0,
+      "source": "record/extract/alignment.py"
+    },
+    "corona.falloff_to_crossover": {
+      "value": 81.0,
+      "source": "record/extract/alignment.py"
+    },
+    "corona.sky_crossover_rsun": {
+      "value": 2.67,
+      "source": "record/extract/alignment.py"
+    },
+    "disc.cx": {
+      "value": 3912.381,
+      "source": "record/extract/geometry.py"
+    },
+    "disc.cy": {
+      "value": 2575.893,
+      "source": "record/extract/geometry.py"
+    },
+    "disc.earth_px": {
+      "value": 9.16,
+      "source": "record/extract/geometry.py"
+    },
+    "disc.px_per_solar_radius": {
+      "value": 500.22,
+      "source": "record/extract/geometry.py"
+    },
+    "disc.r_px": {
+      "value": 508.12,
+      "source": "record/extract/geometry.py"
+    },
+    "eclipse.c1": {
+      "value": "19:35:54",
+      "source": "record/extract/circumstances.py"
+    },
+    "eclipse.c2": {
+      "value": "20:30:09",
+      "source": "record/extract/circumstances.py"
+    },
+    "eclipse.c3": {
+      "value": "20:31:51",
+      "source": "record/extract/circumstances.py"
+    },
+    "eclipse.magnitude": {
+      "value": 1.0158,
+      "source": "record/extract/circumstances.py"
+    },
+    "eclipse.max": {
+      "value": "20:31:00",
+      "source": "record/extract/circumstances.py"
+    },
+    "eclipse.obscuration_pct": {
+      "value": 100.0,
+      "source": "record/extract/circumstances.py"
+    },
+    "eclipse.sunset": {
+      "value": "21:08:19",
+      "source": "record/extract/circumstances.py"
+    },
+    "eclipse.totality_s": {
+      "value": 102,
+      "source": "record/extract/circumstances.py"
+    },
+    "exposure.base_aperture": {
+      "value": 8.0,
+      "source": "record/extract/exposure.py"
+    },
+    "exposure.base_iso": {
+      "value": 400,
+      "source": "record/extract/exposure.py"
+    },
+    "exposure.covered.baily_beads_stops": {
+      "value": 0.0,
+      "source": "record/extract/exposure.py"
+    },
+    "exposure.covered.corona_0.1_rsun_stops": {
+      "value": -1.0,
+      "source": "record/extract/exposure.py"
+    },
+    "exposure.covered.corona_0.5_rsun_stops": {
+      "value": -1.0,
+      "source": "record/extract/exposure.py"
+    },
+    "exposure.covered.corona_1_rsun_stops": {
+      "value": -0.09,
+      "source": "record/extract/exposure.py"
+    },
+    "exposure.covered.corona_2_rsun_stops": {
+      "value": 1.0,
+      "source": "record/extract/exposure.py"
+    },
+    "exposure.covered.corona_4_rsun_stops": {
+      "value": -1.0,
+      "source": "record/extract/exposure.py"
+    },
+    "exposure.covered.corona_6_8_rsun_stops": {
+      "value": -2.58,
+      "source": "record/extract/exposure.py"
+    },
+    "exposure.covered.prominences_stops": {
+      "value": 1.0,
+      "source": "record/extract/exposure.py"
+    },
+    "exposure.extinction_stops": {
+      "value": 3.0,
+      "source": "record/extract/exposure.py"
+    },
+    "exposure.needed.baily_beads_s": {
+      "value": 0.002,
+      "source": "record/extract/exposure.py"
+    },
+    "exposure.needed.corona_0.1_rsun_s": {
+      "value": 0.004,
+      "source": "record/extract/exposure.py"
+    },
+    "exposure.needed.corona_0.5_rsun_s": {
+      "value": 0.033333,
+      "source": "record/extract/exposure.py"
+    },
+    "exposure.needed.corona_1_rsun_s": {
+      "value": 0.133333,
+      "source": "record/extract/exposure.py"
+    },
+    "exposure.needed.corona_2_rsun_s": {
+      "value": 0.5,
+      "source": "record/extract/exposure.py"
+    },
+    "exposure.needed.corona_4_rsun_s": {
+      "value": 2.0,
+      "source": "record/extract/exposure.py"
+    },
+    "exposure.needed.corona_6_8_rsun_s": {
+      "value": 6.0,
+      "source": "record/extract/exposure.py"
+    },
+    "exposure.needed.prominences_s": {
+      "value": 0.001,
+      "source": "record/extract/exposure.py"
+    },
+    "exposure.rig_scale": {
+      "value": 2.0,
+      "source": "record/extract/exposure.py"
+    },
+    "exposure.table": {
+      "value": "Espenak corona guide, f/8 ISO 100",
+      "source": "record/extract/exposure.py"
+    },
+    "exposure.uncovered": {
+      "value": [
+        "corona_6_8_rsun"
+      ],
+      "source": "record/extract/exposure.py"
+    },
+    "ladder.ev+00.frames_kept": {
+      "value": 8,
+      "source": "record/extract/ladder.py"
+    },
+    "ladder.ev+00.reference_frame": {
+      "value": "DSC07179.ARW",
+      "source": "record/extract/ladder.py"
+    },
+    "ladder.ev+00.shutter": {
+      "value": "1/60",
+      "source": "record/extract/ladder.py"
+    },
+    "ladder.ev+00.shutter_s": {
+      "value": 0.016666667,
+      "source": "record/extract/ladder.py"
+    },
+    "ladder.ev+03.frames_kept": {
+      "value": 3,
+      "source": "record/extract/ladder.py"
+    },
+    "ladder.ev+03.reference_frame": {
+      "value": "DSC07210.ARW",
+      "source": "record/extract/ladder.py"
+    },
+    "ladder.ev+03.shutter": {
+      "value": "1/8",
+      "source": "record/extract/ladder.py"
+    },
+    "ladder.ev+03.shutter_s": {
+      "value": 0.125,
+      "source": "record/extract/ladder.py"
+    },
+    "ladder.ev+06.frames_kept": {
+      "value": 7,
+      "source": "record/extract/ladder.py"
+    },
+    "ladder.ev+06.reference_frame": {
+      "value": "DSC07201.ARW",
+      "source": "record/extract/ladder.py"
+    },
+    "ladder.ev+06.shutter": {
+      "value": "1s",
+      "source": "record/extract/ladder.py"
+    },
+    "ladder.ev+06.shutter_s": {
+      "value": 1.0,
+      "source": "record/extract/ladder.py"
+    },
+    "ladder.ev-03.frames_kept": {
+      "value": 11,
+      "source": "record/extract/ladder.py"
+    },
+    "ladder.ev-03.reference_frame": {
+      "value": "DSC07178.ARW",
+      "source": "record/extract/ladder.py"
+    },
+    "ladder.ev-03.shutter": {
+      "value": "1/500",
+      "source": "record/extract/ladder.py"
+    },
+    "ladder.ev-03.shutter_s": {
+      "value": 0.002,
+      "source": "record/extract/ladder.py"
+    },
+    "ladder.ev-06.frames_kept": {
+      "value": 11,
+      "source": "record/extract/ladder.py"
+    },
+    "ladder.ev-06.reference_frame": {
+      "value": "DSC07197.ARW",
+      "source": "record/extract/ladder.py"
+    },
+    "ladder.ev-06.shutter": {
+      "value": "1/4000",
+      "source": "record/extract/ladder.py"
+    },
+    "ladder.ev-06.shutter_s": {
+      "value": 0.00025,
+      "source": "record/extract/ladder.py"
+    },
+    "ladder.ev_step": {
+      "value": 3.0,
+      "source": "record/extract/ladder.py"
+    },
+    "ladder.rungs": {
+      "value": [
+        "ev-06",
+        "ev-03",
+        "ev+00",
+        "ev+03",
+        "ev+06"
+      ],
+      "source": "record/extract/ladder.py"
+    },
+    "limb.arc_measured_deg": {
+      "value": 36.5,
+      "source": "record/extract/analysis.py"
+    },
+    "limb.first_bead_lead_s": {
+      "value": 0.78,
+      "source": "record/extract/analysis.py"
+    },
+    "limb.relief_rms_ms": {
+      "value": 518.0,
+      "source": "record/extract/analysis.py"
+    },
+    "mask.fraction": {
+      "value": 0.985,
+      "source": "record/extract/decisions.py"
+    },
+    "site.elevation_m": {
+      "value": 1000,
+      "source": "record/extract/decisions.py"
+    },
+    "site.lat_deg": {
+      "value": 40.95017,
+      "source": "record/extract/decisions.py"
+    },
+    "site.lon_deg": {
+      "value": -1.42519,
+      "source": "record/extract/decisions.py"
+    },
+    "site.place": {
+      "value": "Ebro valley, Teruel province",
+      "source": "record/extract/decisions.py"
+    },
+    "site.sexagesimal": {
+      "value": "40 57 00.6 N, 1 25 30.7 W",
+      "source": "record/extract/decisions.py"
+    },
+    "stack.rejection": {
+      "value": "rej 3 3",
+      "source": "record/extract/decisions.py"
+    },
+    "stack.sigma_high": {
+      "value": 3.0,
+      "source": "record/extract/decisions.py"
+    },
+    "stack.sigma_low": {
+      "value": 3.0,
+      "source": "record/extract/decisions.py"
+    },
+    "timing.ble.cadence_s": {
+      "value": 6.0,
+      "source": "record/extract/timing.py"
+    },
+    "timing.ble.hold_s": {
+      "value": 2.5,
+      "source": "record/extract/timing.py"
+    },
+    "timing.capture.first_light": {
+      "value": "2026-08-12T20:30:09",
+      "source": "record/extract/timing.py"
+    },
+    "timing.capture.last_light": {
+      "value": "2026-08-12T20:31:17",
+      "source": "record/extract/timing.py"
+    },
+    "timing.capture.window_s": {
+      "value": 68.0,
+      "source": "record/extract/timing.py"
+    },
+    "timing.eclipse.bursts": {
+      "value": 12,
+      "source": "record/extract/timing.py"
+    },
+    "timing.eclipse.duration_s": {
+      "value": 72.0,
+      "source": "record/extract/timing.py"
+    },
+    "timing.rehearsal.burst_interval_s": {
+      "value": 6.0,
+      "source": "record/extract/timing.py"
+    },
+    "timing.rehearsal.bursts": {
+      "value": 16,
+      "source": "record/extract/timing.py"
+    },
+    "timing.rehearsal.duration_s": {
+      "value": 95.0,
+      "source": "record/extract/timing.py"
+    }
+  }
+}
