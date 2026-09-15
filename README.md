@@ -83,11 +83,20 @@ receives the finished images.
 Analysis, processing and everything in `record/` and `method/` is the work of
 Martin Murin, as is the e07 series -- capture and all.
 
-The other experiments were run on separate equipment by expedition members, and
-the two scripts in `e02-thermography/capture/` were written by the operator of
-those cameras. Per-experiment authorship is not yet recorded; the manifests carry
-the camera, not the photographer.
+The other experiments were run on separate equipment by expedition members.
+Authorship of the remaining data sets is not yet recorded.
 
 ## Licence
 
-Not yet specified. Code and images are under separate consideration.
+| | |
+|---|---|
+| software | MIT |
+| documentation | CC BY 4.0 |
+| photographs | all rights reserved, and not distributed here |
+
+Everything executable is MIT: the analysis pipelines, the capture scripts, the
+code in `record/` and the tools in `method/`. Everything written is CC BY 4.0:
+the findings, decisions, processing manuals, manifests and READMEs. Both are
+usable commercially, with attribution.
+
+See `LICENSE` for the terms and the copyright holders.

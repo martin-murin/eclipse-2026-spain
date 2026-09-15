@@ -1,7 +1,8 @@
 # e02-thermography — capture
 
-The scripts that drove the two cameras during totality, 12 August 2026. Mode 555:
-they are a record of what ran, so changes belong in a copy.
+The scripts that drove the two cameras during totality, 12 August 2026. Written
+by Jakub Kubina, who operated both bodies. Mode 555: they are a record of what
+ran, so changes belong in a copy.
 
 ```
 eos550d.sh    ISO 800, f/8,   400 mm   3 loops x 6 exposures, 1/350 -> 1/10
