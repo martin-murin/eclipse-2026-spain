@@ -1,0 +1,19 @@
+{
+ "source": "totality frames bracketed against the predicted contact times",
+ "method": "a run of N s that lies wholly inside totality bounds the offset; the judgement is which frames show the corona, the rest is arithmetic",
+ "frames_in_totality": [
+  "IMG_4293",
+  "IMG_4310"
+ ],
+ "reason": "three HDR ladders, corona in every frame",
+ "camera_first_s": "20:30:16",
+ "camera_last_s": "20:31:40",
+ "run_span_s": 84,
+ "totality_s": 102,
+ "bounds_s": [
+  -7,
+  11
+ ],
+ "offset_s": 2,
+ "uncertainty_s": 9
+}

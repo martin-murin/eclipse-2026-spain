@@ -1,0 +1,11 @@
+{
+ "source": "contact transitions located in the video by frame brightness",
+ "method": "the spectrum's peak brightness steps down at C2 and up at C3; each contact gives the recording start independently",
+ "container_creation_time": "20:27:03",
+ "c2_video_s": 353,
+ "c3_video_s": 457,
+ "measured_span_s": 104,
+ "predicted_totality_s": 102,
+ "offset_s": -168,
+ "uncertainty_s": 2
+}
