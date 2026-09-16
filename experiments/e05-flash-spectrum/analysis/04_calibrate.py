@@ -24,9 +24,13 @@ Writes measurements/wavelength-fit.json.
 import json
 import sys
 import numpy as np
+from scipy.ndimage import median_filter
 
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).parent))
 import common
+
+BASELINE = 81      # px, the running median subtracted as local background
+BLEND_PX = 6       # a catalogue line this close to a fitted one is unresolvable
 
 # The stack window: continuum gone, lines still bright. Mirrors renders/shared.py.
 STACK = {"c2": (215, 265), "c3": (40, 110)}
@@ -44,7 +48,11 @@ def peaks(window):
     prof = np.load(common.OUT / f"profiles-{window}.npy")
     lo, hi = STACK[window]
     s = prof[lo:hi].mean(0)
-    s = s - np.median(s)
+    # Local baseline, not a single median over the whole profile. Once the crop
+    # reaches into the far violet -- which is much darker than the middle --
+    # a global median puts that whole end below zero and reports real features
+    # there as negative significance.
+    s = s - median_filter(s, BASELINE, mode="nearest")
     noise = float(np.std(np.concatenate([s[:30], s[-30:]])))
 
     found = []
@@ -54,11 +62,51 @@ def peaks(window):
             seg = s[a:b].clip(0)
             found.append(((seg * np.arange(a, b)).sum() / seg.sum(),
                           float(s[i]), float(s[i] / noise)))
-    return found, noise
+    # The three strongest carry the fit. Taking whatever clears five sigma made
+    # the crop width part of the identification: widen it and one noise spike
+    # in the far violet is enough to break the run.
+    found.sort(key=lambda f: -f[1])
+    found = sorted(found[:len(LINES)], key=lambda f: f[0])
+    return found, noise, s
+
+
+def marginal(s, noise, slope, zero):
+    """Significance at the predicted place of every catalogue line not fitted.
+
+    Reported rather than claimed. A line that does not clear five sigma is not
+    a detection, but recording where it would have been and how far above the
+    noise it actually sits is the difference between "absent" and "not looked
+    at" -- and the first crop made several of these absent by construction.
+    """
+    out = []
+    fitted = {n for n, _ in LINES}
+    fitted_px = [(w - zero) / slope for n, w in LINES]
+    for name, nm in CATALOGUE:
+        if name in fitted:
+            continue
+        px = (nm - zero) / slope
+        # A catalogue line sitting within a few pixels of a fitted one cannot be
+        # separated from it. Sodium D is 1.7 nm from helium D3, three pixels at
+        # this dispersion, so measuring at its position simply re-measures D3.
+        near = min(abs(px - f) for f in fitted_px)
+        if near < BLEND_PX:
+            out.append({"name": name, "wavelength_nm": nm,
+                        "pixel": round(float(px), 1), "in_crop": True,
+                        "blended_with_fitted_line": True})
+            continue
+        i = int(round(px))
+        if not (4 <= i < len(s) - 4):
+            out.append({"name": name, "wavelength_nm": nm,
+                        "pixel": round(float(px), 1), "in_crop": False})
+            continue
+        out.append({"name": name, "wavelength_nm": nm,
+                    "pixel": round(float(px), 1), "in_crop": True,
+                    "sigma": round(float(s[i - 3:i + 4].max() / noise), 1)})
+    return out
 
 
 def calibrate(window):
-    found, noise = peaks(window)
+    found, noise, s = peaks(window)
     if len(found) != len(LINES):
         raise SystemExit(f"{window}: found {len(found)} lines, expected {len(LINES)}")
 
@@ -81,8 +129,7 @@ def calibrate(window):
             for (n, w), p, r, (_, h, s) in zip(LINES, px, resid, found)
         ],
         "max_residual_nm": round(float(np.abs(resid).max()), 3),
-        "catalogue_px": {n: round(float((w - zero) / slope), 1)
-                         for n, w in CATALOGUE},
+        "marginal": marginal(s, noise, slope, zero),
     }
 
 
@@ -97,4 +144,8 @@ if __name__ == "__main__":
             print(f"      {l['name']:8} {l['wavelength_nm']:7.2f} nm  "
                   f"px {l['pixel']:7.2f}  {l['sigma']:5.1f} sigma  "
                   f"resid {l['residual_nm']:+.2f} nm")
+        for m in c["marginal"]:
+            where = f"px {m['pixel']:7.1f}" if m["in_crop"] else "off the crop"
+            sig = f"{m['sigma']:5.1f} sigma" if m.get("sigma") else ""
+            print(f"      . {m['name']:8} {m['wavelength_nm']:7.2f} nm  {where}  {sig}")
     print(f"  -> {path.relative_to(common.EXPERIMENT)}")

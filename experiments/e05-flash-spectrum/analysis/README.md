@@ -46,6 +46,14 @@ frames within a window comparable. Absolute photometry is not recoverable.
 Gain is quiet through second contact — 3% across the window — and active
 through third, 18%, as the camera responds to the returning photosphere.
 
+**The crop, not the sensor, set the spectral coverage.** `01_geometry.py`
+finds the axis by selecting columns whose peak clears six times the noise,
+which measures how bright the CONTINUUM is, not how far the spectrum reaches.
+Sizing the crop from that made the continuum's edge the limit of everything
+downstream. The crop now runs 60 px past H-alpha and 200 px past the fitted
+blue end, reaching about 360 nm; the sensor is 1920 px wide and holds a second
+order besides, so nothing here was ever limited by the frame.
+
 **The continuum saturates.** 101 frames at C2 and 109 at C3 reach full scale
 and carry no usable intensity. They are marked in `out/profiles-<w>.json` and
 dropped from the light curves. The interval lost this way is the one in which
@@ -71,7 +79,16 @@ The spectrum is tilted 4.47 degrees and the grating does not move: the two
 windows agree to 0.02 degrees. Fits are good to 0.13 and 0.20 px against a
 spectrum four pixels thick.
 
-Three lines are detected at 20-40 sigma. Their spacing identifies them without
+Seven further catalogue lines fall inside the crop and none is detected. Their
+significance at the predicted position is measured and recorded anyway, in
+`wavelength-fit.json` and on `lines.png`, because "measured and absent" and
+"never covered" are different statements and the earlier crop made several of
+these the second while appearing to be the first. The strongest is magnesium b
+at 3.5 and 3.1 sigma across the two windows -- suggestive, not a detection.
+Sodium D cannot be separated from helium D3: they are 1.7 nm apart, three
+pixels here, so a measurement at sodium's position simply re-measures D3.
+
+Three lines are detected at 20-60 sigma. Their spacing identifies them without
 reference to any zero point: taking the outer two as hydrogen alpha and beta
 puts the middle one at 587.6 nm, helium D3, to within the fit's own scatter.
 Sodium D, the other candidate at that colour, is 1.4 nm away and is a
@@ -79,11 +96,12 @@ photospheric absorption line rather than a chromospheric emission one.
 
 | | C2 | C3 |
 |---|---|---|
-| dispersion | -0.5541 nm/px | -0.5539 nm/px |
-| max residual | 0.23 nm | 0.01 nm |
+| dispersion | -0.55407 nm/px | -0.553589 nm/px |
+| max residual | 0.212 nm | 0.031 nm |
+| noise | 6.33 | 9.06 |
 
 The two windows are independent measurements of the same instrument and agree
-to 0.04%.
+to 0.09%.
 
 ## Figures
 

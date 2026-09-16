@@ -30,7 +30,22 @@ from PIL import Image
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).parent))
 import common
 
-PAD_X, HALF_Y = 40, 24          # margin along the spectrum, half-height of the band
+# Margins along the spectrum, in pixels beyond the fitted axis. These are
+# asymmetric on purpose, and they are NOT set by where the continuum fades.
+#
+# 01_geometry finds the axis by selecting columns whose peak clears six times
+# the noise, which is a statement about the CONTINUUM's brightness, not about
+# how far the spectrum extends in wavelength. Sizing the crop from it silently
+# made the continuum's edge the limit of everything downstream: the first crop
+# stopped at 1206 px and threw away H-gamma at 1242 and Ca II at 1316, all of
+# which are on the sensor -- the frame is 1920 wide and has room for a second
+# order besides.
+#
+# Dispersion is negative, so +x is toward the violet. PAD_BLUE reaches past
+# Ca II K with margin; PAD_RED is just enough to hold a background sample on
+# the red side of H-alpha.
+PAD_RED, PAD_BLUE = 60, 200
+HALF_Y = 24                     # half-height of the band
 
 
 def band(window, geom):
@@ -38,7 +53,7 @@ def band(window, geom):
     g = geom[window]
     cx = (g["x0"] + g["x1"]) / 2.0
     cy = (g["y_at_x0"] + g["y_at_x1"]) / 2.0
-    x0, x1 = g["x0"] - PAD_X, g["x1"] + PAD_X
+    x0, x1 = g["x0"] - PAD_RED, g["x1"] + PAD_BLUE
     return (cx, cy), g["tilt_deg"], (x0, int(cy - HALF_Y), x1, int(cy + HALF_Y))
 
 

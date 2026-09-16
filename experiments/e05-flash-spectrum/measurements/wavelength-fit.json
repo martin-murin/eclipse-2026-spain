@@ -1,94 +1,172 @@
 {
  "c2": {
   "window": "c2",
-  "nm_per_px": -0.554133,
-  "nm_at_px0": 678.0582,
-  "gap_ratio": 0.6717,
-  "noise": 7.16,
+  "nm_per_px": -0.55407,
+  "nm_at_px0": 689.128,
+  "gap_ratio": 0.6722,
+  "noise": 6.33,
   "lines": [
    {
     "name": "H-alpha",
     "wavelength_nm": 656.28,
-    "pixel": 39.55,
-    "residual_nm": 0.138,
-    "height": 239.7,
-    "sigma": 33.5
+    "pixel": 59.51,
+    "residual_nm": 0.127,
+    "height": 246.6,
+    "sigma": 39.0
    },
    {
     "name": "He D3",
     "wavelength_nm": 587.56,
-    "pixel": 162.9,
-    "residual_nm": -0.231,
-    "height": 140.4,
-    "sigma": 19.6
+    "pixel": 182.93,
+    "residual_nm": -0.212,
+    "height": 135.1,
+    "sigma": 21.4
    },
    {
     "name": "H-beta",
     "wavelength_nm": 486.13,
-    "pixel": 346.53,
-    "residual_nm": 0.093,
-    "height": 147.3,
-    "sigma": 20.6
+    "pixel": 366.53,
+    "residual_nm": 0.085,
+    "height": 146.9,
+    "sigma": 23.2
    }
   ],
-  "max_residual_nm": 0.231,
-  "catalogue_px": {
-   "Ca II K": 513.8,
-   "Ca II H": 507.5,
-   "H-delta": 483.4,
-   "H-gamma": 440.3,
-   "He I": 416.7,
-   "H-beta": 346.4,
-   "Mg b": 288.2,
-   "He D3": 163.3,
-   "Na D": 160.2,
-   "H-alpha": 39.3
-  }
+  "max_residual_nm": 0.212,
+  "marginal": [
+   {
+    "name": "Ca II K",
+    "wavelength_nm": 393.37,
+    "pixel": 533.8,
+    "in_crop": true,
+    "sigma": 1.0
+   },
+   {
+    "name": "Ca II H",
+    "wavelength_nm": 396.85,
+    "pixel": 527.5,
+    "in_crop": true,
+    "sigma": 1.3
+   },
+   {
+    "name": "H-delta",
+    "wavelength_nm": 410.17,
+    "pixel": 503.5,
+    "in_crop": true,
+    "sigma": 1.3
+   },
+   {
+    "name": "H-gamma",
+    "wavelength_nm": 434.05,
+    "pixel": 460.4,
+    "in_crop": true,
+    "sigma": 0.5
+   },
+   {
+    "name": "He I",
+    "wavelength_nm": 447.15,
+    "pixel": 436.7,
+    "in_crop": true,
+    "sigma": 2.0
+   },
+   {
+    "name": "Mg b",
+    "wavelength_nm": 518.36,
+    "pixel": 308.2,
+    "in_crop": true,
+    "sigma": 3.5
+   },
+   {
+    "name": "Na D",
+    "wavelength_nm": 589.29,
+    "pixel": 180.2,
+    "in_crop": true,
+    "blended_with_fitted_line": true
+   }
+  ]
  },
  "c3": {
   "window": "c3",
-  "nm_per_px": -0.553945,
-  "nm_at_px0": 693.2583,
-  "gap_ratio": 0.6771,
-  "noise": 12.5,
+  "nm_per_px": -0.553589,
+  "nm_at_px0": 704.2647,
+  "gap_ratio": 0.6767,
+  "noise": 9.06,
   "lines": [
    {
     "name": "H-alpha",
     "wavelength_nm": 656.28,
-    "pixel": 66.77,
-    "residual_nm": 0.009,
-    "height": 510.4,
-    "sigma": 40.8
+    "pixel": 86.71,
+    "residual_nm": 0.018,
+    "height": 534.8,
+    "sigma": 59.1
    },
    {
     "name": "He D3",
     "wavelength_nm": 587.56,
-    "pixel": 190.78,
-    "residual_nm": -0.015,
-    "height": 313.4,
-    "sigma": 25.1
+    "pixel": 210.76,
+    "residual_nm": -0.031,
+    "height": 284.9,
+    "sigma": 31.5
    },
    {
     "name": "H-beta",
     "wavelength_nm": 486.13,
-    "pixel": 373.93,
-    "residual_nm": 0.006,
-    "height": 309.2,
-    "sigma": 24.7
+    "pixel": 394.06,
+    "residual_nm": 0.012,
+    "height": 335.3,
+    "sigma": 37.0
    }
   ],
-  "max_residual_nm": 0.015,
-  "catalogue_px": {
-   "Ca II K": 541.4,
-   "Ca II H": 535.1,
-   "H-delta": 511.0,
-   "H-gamma": 467.9,
-   "He I": 444.3,
-   "H-beta": 373.9,
-   "Mg b": 315.7,
-   "He D3": 190.8,
-   "Na D": 187.7,
-   "H-alpha": 66.8
-  }
+  "max_residual_nm": 0.031,
+  "marginal": [
+   {
+    "name": "Ca II K",
+    "wavelength_nm": 393.37,
+    "pixel": 561.6,
+    "in_crop": true,
+    "sigma": 0.2
+   },
+   {
+    "name": "Ca II H",
+    "wavelength_nm": 396.85,
+    "pixel": 555.3,
+    "in_crop": true,
+    "sigma": 1.3
+   },
+   {
+    "name": "H-delta",
+    "wavelength_nm": 410.17,
+    "pixel": 531.3,
+    "in_crop": true,
+    "sigma": 1.5
+   },
+   {
+    "name": "H-gamma",
+    "wavelength_nm": 434.05,
+    "pixel": 488.1,
+    "in_crop": true,
+    "sigma": 0.4
+   },
+   {
+    "name": "He I",
+    "wavelength_nm": 447.15,
+    "pixel": 464.5,
+    "in_crop": true,
+    "sigma": 1.7
+   },
+   {
+    "name": "Mg b",
+    "wavelength_nm": 518.36,
+    "pixel": 335.8,
+    "in_crop": true,
+    "sigma": 3.1
+   },
+   {
+    "name": "Na D",
+    "wavelength_nm": 589.29,
+    "pixel": 207.7,
+    "in_crop": true,
+    "blended_with_fitted_line": true
+   }
+  ]
  }
 }

@@ -54,20 +54,20 @@ files here that could be rebuilt.
 | `corona-earth-scale.png` | the corona with Earth drawn to scale — 9.1 px against 494 px per solar radius |
 | `prominence-earth-scale.png` | the same for the prominence |
 | `flash-spectrum.png` | the flash spectrum as an image — each line an arc, being a picture of the uncovered chromospheric crescent |
-| `flash-spectrum-lines.png` | the same as intensity against wavelength, each line labelled with its detection significance |
+| `flash-spectrum-lines.png` | the same as intensity against wavelength; red lines detected and fitted, grey dotted in range but not detected, all labelled with significance |
 | `flash-spectrum-time.png` | wavelength against time through both contacts — continuum fading while the lines persist. One colour scale across both panels, in multiples of the noise |
 | `flash-spectrum-curves.png` | flux in each line through each contact |
 
 The four flash-spectrum figures are from `e05`, the others from `e07`.
 
-**Helium is in there.** Three lines stand at 20 to 40 sigma, and their spacing
+**Helium is in there.** Three lines stand at 20 to 60 sigma, and their spacing
 identifies them without needing any zero point: taking the outer two as
 hydrogen alpha and beta puts the middle one at 587.6 nm, which is helium D3 —
 the line found in an eclipse spectrum in 1868, before helium was known on
 Earth. Sodium D, the only other candidate at that colour, is 1.4 nm away and is
 an absorption line rather than an emission one. Second and third contact are
 independent measurements of the same instrument and agree on the dispersion to
-0.04 per cent.
+0.09 per cent.
 
 `flash-spectrum-curves.png` is the weakest of the four and is included for
 completeness: the continuum saturates for about two seconds either side of each
