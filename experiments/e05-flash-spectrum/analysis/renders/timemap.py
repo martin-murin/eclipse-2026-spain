@@ -9,13 +9,21 @@ Nothing is clipped. The mapping from flux to colour is
 
     asinh(flux / sigma)
 
-taken over the full range of the data, with sigma the robust noise of the
-profile array. asinh is monotone across the whole real line: it is linear
-where the signal is comparable to the noise, compressive where the lines
+with sigma the robust noise, and it is monotone across the whole real line:
+linear where the signal is comparable to the noise, compressive where the lines
 outshine everything else, and defined for the negative values that background
-subtraction legitimately produces. Every value in the array is therefore
-represented by a distinct colour, and no part of the spectrum is rendered as
-empty because it fell below a threshold.
+subtraction legitimately produces. Every value is represented by a distinct
+colour and nothing is rendered as empty for falling below a threshold.
+
+ONE sigma and ONE colour range serve both panels, so a colour means the same
+brightness in each. Scaling them separately -- sigma 94 against 127 -- made the
+two panels look comparable while they were not, which is the one comparison
+this figure most invites.
+
+The flux itself has no physical unit: it is summed column values from an 8-bit
+recording divided by the gain curve, with nothing calibrated anywhere. Relative
+to the noise is the only honest scale available, so the colourbar is in
+multiples of sigma and states what sigma is.
 
 The earlier version of this figure subtracted a per-row median and clipped at
 zero. With the continuum present that median sits inside the continuum itself,
@@ -30,15 +38,22 @@ import matplotlib.pyplot as plt
 import numpy as np
 import shared
 
+data = {w: shared.load(w) for w in ["c2", "c3"]}
+
+# One noise estimate over both windows, so the two panels share a scale.
+allprof = np.concatenate([d[0].ravel() for d in data.values()])
+sigma = float(np.median(np.abs(allprof - np.median(allprof))) * 1.4826)
+maps = {w: np.arcsinh(d[0] / sigma) for w, d in data.items()}
+vmin = min(m.min() for m in maps.values())
+vmax = max(m.max() for m in maps.values())
+
 fig, axes = plt.subplots(1, 2, figsize=(12.5, 6))
 for ax, window in zip(axes, ["c2", "c3"]):
-    prof, nm, t, cal = shared.load(window)
-
-    sigma = float(np.median(np.abs(prof - np.median(prof))) * 1.4826)
-    a = np.arcsinh(prof / sigma)
+    prof, nm, t, cal = data[window]
+    a = maps[window]
 
     im = ax.imshow(a, aspect="auto", cmap="inferno", origin="upper",
-                   vmin=a.min(), vmax=a.max(),
+                   vmin=vmin, vmax=vmax,
                    extent=[nm[0], nm[-1], t[-1], t[0]])
     for l in cal["lines"]:
         ax.annotate(l["name"], (l["wavelength_nm"], t[0]), xytext=(0, 6),
@@ -49,12 +64,13 @@ for ax, window in zip(axes, ["c2", "c3"]):
     # pad leaves room for the line labels, which sit on the top edge
     ax.set_title(window.upper(), fontsize=10, loc="left", pad=20)
 
-    cb = fig.colorbar(im, ax=ax, pad=0.02, fraction=0.045)
-    cb.set_label(f"asinh(flux / {sigma:.0f})", fontsize=8)
-    cb.ax.tick_params(labelsize=7)
-
 axes[0].set_ylabel("video time (s)")
+
+cb = fig.colorbar(im, ax=axes, pad=0.02, fraction=0.035)
+cb.set_label(f"asinh(flux / sigma),   sigma = {sigma:.0f}   (shared by both panels)",
+             fontsize=8)
+cb.ax.tick_params(labelsize=7)
+
 fig.suptitle("Flash spectrum over time — continuum giving way to emission, and back",
              fontsize=11)
-fig.tight_layout()
 shared.save(fig, "timemap.png")

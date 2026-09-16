@@ -87,9 +87,18 @@ to 0.04%.
 
 ## Figures
 
+`timemap.png` maps flux to colour as `asinh(flux / sigma)`, monotone over the
+whole real line so nothing is clipped and the negatives that background
+subtraction produces are representable. One sigma and one colour range serve
+both panels: scaling them separately made the two look comparable when they
+were not, which is the comparison the figure most invites. The flux has no
+physical unit -- summed column values from an 8-bit recording divided by the
+gain curve -- so relative to the noise is the only honest scale, and the
+colourbar states what the noise is.
+
 | | |
 |---|---|
 | `flash.png` | the spectrum as an image; each line is an arc, being a picture of the uncovered crescent |
-| `lines.png` | intensity against wavelength, lines labelled |
-| `timemap.png` | time against wavelength — continuum fading while the lines persist. `asinh` over the full range, nothing clipped |
+| `lines.png` | intensity against wavelength, lines labelled with their detection significance |
+| `timemap.png` | time against wavelength — continuum fading while the lines persist |
 | `curves.png` | per-line flux through each contact |
