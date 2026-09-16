@@ -1,0 +1,95 @@
+# e05-flash-spectrum — analysis
+
+A grating in front of a camcorder, recording continuously through totality. The
+Sun's spectrum is dispersed across the sky; at second and third contact the
+photospheric continuum vanishes for a few seconds and the chromosphere's
+emission lines are left standing alone.
+
+Run in order. Each step writes what the next one reads.
+
+```
+00_gain.py        sky patch -> per-frame gain          out/gain-<w>.json
+01_geometry.py    where the spectrum is, and its tilt  measurements/spectrum-geometry.json
+02_crop.py        deskew and cut to the band           out/cropped/
+03_extract.py     collapse to one profile per frame    out/profiles-<w>.npy
+04_calibrate.py   identify lines, fit pixel -> nm      measurements/wavelength-fit.json
+renders/          figures, all read the .npy           out/figures/
+```
+
+`common.py` holds the paths, the two windows and the frame reader.
+
+## Windows
+
+Only twelve seconds of the 704 s recording are used: 351-357 s around second
+contact and 453-459 s around third. Contact times are from
+`measurements/clock.json`.
+
+Each window spans the whole transition so that continuum, emission and corona
+are all present.
+
+Within each, a narrower **stack window** — 355.3-356.3 s and 453.8-455.2 s, set
+in `renders/shared.py` — is averaged to build the spectrum that `lines.py`,
+`flash.py` and `04_calibrate.py` work from. It is chosen by eye, where the
+continuum has gone but the lines are still bright, and is a sampling choice
+rather than a physical duration: the emission persists across the whole window,
+as `timemap.png` shows.
+
+## What the recording does not support
+
+**The camera ran on auto-exposure.** A patch of sky holds a median of 82-95
+from the first frame to the last, across a scene that changed by orders of
+magnitude; noise in that same patch doubles during totality while its level
+does not. Both are signatures of gain, not light. `00_gain.py` recovers the
+relative gain from that patch and every profile is divided by it, which makes
+frames within a window comparable. Absolute photometry is not recoverable.
+
+Gain is quiet through second contact — 3% across the window — and active
+through third, 18%, as the camera responds to the returning photosphere.
+
+**The continuum saturates.** 101 frames at C2 and 109 at C3 reach full scale
+and carry no usable intensity. They are marked in `out/profiles-<w>.json` and
+dropped from the light curves. The interval lost this way is the one in which
+the lines fade fastest, which is why no differential decay is measured here.
+
+**Chroma is subsampled.** The recording is yuv420p, so colour is half
+resolution while luma is full. Every measurement is made on luma; colour is
+carried separately, for display only.
+
+## Numbers chosen by eye
+
+- the two windows, wide enough to bracket each transition
+- the stack windows, where the continuum has gone but the lines remain
+- `PAD_X` and `HALF_Y` in `02_crop.py`, the margins of the band
+- the smoothing length in `renders/curves.py`, 0.3 s
+
+Everything else is measured: the tilt, the line positions, the dispersion, the
+gain curve.
+
+## Results
+
+The spectrum is tilted 4.47 degrees and the grating does not move: the two
+windows agree to 0.02 degrees. Fits are good to 0.13 and 0.20 px against a
+spectrum four pixels thick.
+
+Three lines are detected at 20-40 sigma. Their spacing identifies them without
+reference to any zero point: taking the outer two as hydrogen alpha and beta
+puts the middle one at 587.6 nm, helium D3, to within the fit's own scatter.
+Sodium D, the other candidate at that colour, is 1.4 nm away and is a
+photospheric absorption line rather than a chromospheric emission one.
+
+| | C2 | C3 |
+|---|---|---|
+| dispersion | -0.5541 nm/px | -0.5539 nm/px |
+| max residual | 0.23 nm | 0.01 nm |
+
+The two windows are independent measurements of the same instrument and agree
+to 0.04%.
+
+## Figures
+
+| | |
+|---|---|
+| `flash.png` | the spectrum as an image; each line is an arc, being a picture of the uncovered crescent |
+| `lines.png` | intensity against wavelength, lines labelled |
+| `timemap.png` | time against wavelength — continuum fading while the lines persist. `asinh` over the full range, nothing clipped |
+| `curves.png` | per-line flux through each contact |

@@ -1,0 +1,94 @@
+{
+ "c2": {
+  "window": "c2",
+  "nm_per_px": -0.554133,
+  "nm_at_px0": 678.0582,
+  "gap_ratio": 0.6717,
+  "noise": 7.16,
+  "lines": [
+   {
+    "name": "H-alpha",
+    "wavelength_nm": 656.28,
+    "pixel": 39.55,
+    "residual_nm": 0.138,
+    "height": 239.7,
+    "sigma": 33.5
+   },
+   {
+    "name": "He D3",
+    "wavelength_nm": 587.56,
+    "pixel": 162.9,
+    "residual_nm": -0.231,
+    "height": 140.4,
+    "sigma": 19.6
+   },
+   {
+    "name": "H-beta",
+    "wavelength_nm": 486.13,
+    "pixel": 346.53,
+    "residual_nm": 0.093,
+    "height": 147.3,
+    "sigma": 20.6
+   }
+  ],
+  "max_residual_nm": 0.231,
+  "catalogue_px": {
+   "Ca II K": 513.8,
+   "Ca II H": 507.5,
+   "H-delta": 483.4,
+   "H-gamma": 440.3,
+   "He I": 416.7,
+   "H-beta": 346.4,
+   "Mg b": 288.2,
+   "He D3": 163.3,
+   "Na D": 160.2,
+   "H-alpha": 39.3
+  }
+ },
+ "c3": {
+  "window": "c3",
+  "nm_per_px": -0.553945,
+  "nm_at_px0": 693.2583,
+  "gap_ratio": 0.6771,
+  "noise": 12.5,
+  "lines": [
+   {
+    "name": "H-alpha",
+    "wavelength_nm": 656.28,
+    "pixel": 66.77,
+    "residual_nm": 0.009,
+    "height": 510.4,
+    "sigma": 40.8
+   },
+   {
+    "name": "He D3",
+    "wavelength_nm": 587.56,
+    "pixel": 190.78,
+    "residual_nm": -0.015,
+    "height": 313.4,
+    "sigma": 25.1
+   },
+   {
+    "name": "H-beta",
+    "wavelength_nm": 486.13,
+    "pixel": 373.93,
+    "residual_nm": 0.006,
+    "height": 309.2,
+    "sigma": 24.7
+   }
+  ],
+  "max_residual_nm": 0.015,
+  "catalogue_px": {
+   "Ca II K": 541.4,
+   "Ca II H": 535.1,
+   "H-delta": 511.0,
+   "H-gamma": 467.9,
+   "He I": 444.3,
+   "H-beta": 373.9,
+   "Mg b": 315.7,
+   "He D3": 190.8,
+   "Na D": 187.7,
+   "H-alpha": 66.8
+  }
+ }
+}
