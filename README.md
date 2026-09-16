@@ -28,7 +28,7 @@ It does not hold the image data -- see [Data](#data).
 | `e03-wide-hdr` | Nikon Z 50, 16 mm | wide-field HDR, corona in landscape | capture recorded, data not yet held |
 | `e04-beads-fx7` | Sony FX7 | Baily's beads, video | data not yet held |
 | `e05-flash-spectrum` | Panasonic, diffraction grating | flash spectrum at C2 and C3 | complete |
-| `e06-timelapse` | Canon EOS 1200D | partial phases through sunset | data, no analysis |
+| `e06-timelapse` | Canon EOS 1200D, 18 mm | partial phases through sunset | complete |
 | `e07a-corona-hdr` | Sony A7R III, 500 mm | corona, 5-rung HDR bracket | complete |
 | `e07b-beads-a7r3` | Sony A7R III, 500 mm | Baily's beads at C3, 37 frames | complete |
 | `e07c-beads-on-corona` | derived from e07a + e07b | beads composited on the corona | complete |
