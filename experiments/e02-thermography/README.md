@@ -48,11 +48,26 @@ colour filters would have defeated the Bayer-as-narrowband idea, which is the
 whole method. Nothing was done wrong on the day; the premise was unsound before
 the camera was set up.
 
-## What the data is still good for
+## What the data is
 
 Both sets are fully calibrated — darks and flats for each body — and they are
 the only frames in the expedition outside e07 that are. They hold an ordinary
-HDR corona at two focal lengths, 400 mm and 145 mm, with the 145 mm frames
-covering a wider field than anything else that recorded totality at that
-exposure. See `capture/README.md` for what the cameras were told to do and what
+HDR corona at two focal lengths, 400 mm and 145 mm.
+
+**The Sun is off centre in both, and the corona is cut at the top edge.**
+Measured from the frames rather than estimated, in solar radii from the centre
+of the disc to each edge:
+
+| | top | bottom | left | right |
+|---|---|---|---|---|
+| 550D, 400 mm | **1.60** | 6.42 | 3.74 | 8.31 |
+| 600D, 145 mm | **3.48** | 18.62 | 16.13 | 17.06 |
+
+The wider field of the 145 mm rig is therefore not the advantage it looks: the
+corona runs off the top at 3.5 solar radii, and the 400 mm rig loses it at 1.6.
+For comparison, e07a's radial profile reaches 2.67 solar radii on a disc that
+is centred.
+
+What can be made from this is a decision for the operator of these cameras, not
+one taken here. See `capture/README.md` for what they were told to do and what
 they actually delivered.
