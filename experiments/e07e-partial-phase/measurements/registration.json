@@ -1,0 +1,43 @@
+{
+ "reference_rung": "ev-03",
+ "method": "cross-correlation on luminance (e07a align), checked by fitting a circle to the solar limb in each registered frame",
+ "why_the_check_is_independent": "the shift was chosen to maximise correlation, so correlation cannot grade itself. The Sun's apparent radius is fixed over the ten seconds the bracket spans, so residual disagreement between fitted limb centres is alignment error and nothing else.",
+ "frames": [
+  {
+   "rung": "ev-06",
+   "shutter_s": 0.00025,
+   "shift_dy": -6,
+   "shift_dx": 8,
+   "limb_cx": 3910.92,
+   "limb_cy": 2705.32,
+   "limb_r_px": 480.86
+  },
+  {
+   "rung": "ev-03",
+   "shutter_s": 0.002,
+   "shift_dy": 0,
+   "shift_dx": 0,
+   "limb_cx": 3911.24,
+   "limb_cy": 2707.82,
+   "limb_r_px": 483.04
+  },
+  {
+   "rung": "ev+00",
+   "shutter_s": 0.0166667,
+   "shift_dy": -11,
+   "shift_dx": 24,
+   "limb_cx": 3911.3,
+   "limb_cy": 2704.38,
+   "limb_r_px": 480.49
+  }
+ ],
+ "limb_centre_spread_px": {
+  "x": 0.38,
+  "y": 3.44
+ },
+ "limb_radius_px": {
+  "min": 480.49,
+  "max": 483.04,
+  "spread_pct": 0.53
+ }
+}

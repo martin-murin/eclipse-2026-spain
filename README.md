@@ -25,7 +25,7 @@ It does not hold the image data -- see [Data](#data).
 |---|---|---|---|
 | `e01-polarimetry` | Nikon D3200, polarising filter | coronal polarisation | data, no analysis |
 | `e02-thermography` | Canon EOS 550D + 600D | exposure ladders, two focal lengths | data, not pursued |
-| `e03-wide-hdr` | Nikon Z 50, 16 mm | wide-field HDR, corona in landscape | capture recorded, data not yet held |
+| `e03-wide-hdr` | Nikon Z 50, 16 mm | wide-field HDR, corona in landscape | not pursued |
 | `e04-beads-fx7` | Sony FX7 | Baily's beads, video | data not yet held |
 | `e05-flash-spectrum` | Panasonic, diffraction grating | flash spectrum at C2 and C3 | complete |
 | `e06-timelapse` | Canon EOS 1200D, 18 mm | partial phases through sunset | complete |
@@ -33,9 +33,10 @@ It does not hold the image data -- see [Data](#data).
 | `e07b-beads-a7r3` | Sony A7R III, 500 mm | Baily's beads at C3, 37 frames | complete |
 | `e07c-beads-on-corona` | derived from e07a + e07b | beads composited on the corona | complete |
 | `e07d-landscape-corona` | derived from e07a | corona at true scale over the landscape | complete |
+| `e07e-partial-phase` | Sony A7R III, 500 mm | the last crescent, 26 s before C2 | complete |
 
-`e02` is marked *not pursued*: the data is complete, and the reason no analysis
-follows it is recorded in `experiments/e02-thermography/README.md`.
+`e02` and `e03` are marked *not pursued*. Both recorded data and neither will be
+analysed; the reason differs and is recorded in each experiment's own README.
 
 Every experiment recorded data. Not all of it is here: several cards remain with
 the members who shot them and will be added as they arrive. An experiment with no
