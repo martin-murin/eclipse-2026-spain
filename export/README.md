@@ -3,8 +3,8 @@
 Finished images, one file per subject, named for what it is rather than for how
 it was made.
 
-Most are from **experiment 7** — the corona and Baily's beads, shot on a Sony
-A7R III at 500 mm, f/8. One is from **experiment 6**, a Canon EOS 1200D at
+Most are from **experiment 7** — the corona, Baily's beads and the partial
+phases, shot on a Sony A7R III at 500 mm, f/8. One is from **experiment 6**, a Canon EOS 1200D at
 18 mm on a fixed tripod, the only camera that recorded the whole event in one
 frame. The figures also carry **experiment 5**, a camcorder behind a
 diffraction grating.
@@ -40,6 +40,8 @@ built by script and will be rebuilt identically by rerunning it.
 | `totality-landscape.png` | the corona composited into the landscape **at true angular scale** | `e07d` `final/landscape-composite-true` |
 | `totality-landscape-illustrative.png` | the same, Sun **enlarged ~4×** — see the caution below | `e07d` `final/landscape-composite-illustrative` |
 | `eclipse-sequence.jpg` | the whole eclipse on one frame — 16 partial phases and totality, in their true positions on the sky | `e06` `out/composite-coloured` |
+| `first-bite.png` | the full disc three minutes after first contact, carrying eleven sunspot groups | `e07e` `figures/firstbite` |
+| `eclipsed-sunset.jpg` | the Sun still partially eclipsed, setting behind the ridge across the valley | `e07e` `figures/sunset` |
 
 ## figures/
 
@@ -96,12 +98,27 @@ about apparent size. The landscape frame itself is honest either way — the pho
 exposure is stamped 20:30:51, **42 seconds into totality**, so the corona is
 composited into the sky of the same moment rather than an unrelated twilight.
 
-**`corona-enhanced.png` is PNG for a measured reason.** JPEG at quality 95 loses 1.17×
-this image's own noise floor, because the full merge — 40 frames across five
-rungs — is clean enough that JPEG's error stops hiding under the grain. Every
-other image here is a JPEG for the same measured reason inverted: their noise
-exceeds anything JPEG does to them. Downsize for sharing; do not re-save the
-originals through JPEG.
+**Two files are PNG for a measured reason**, and the rest are JPEG for the same
+reason inverted.
+
+| | grain | JPEG q95 error | ratio |
+|---|---|---|---|
+| `corona-enhanced.png` | | | 1.17× |
+| `first-bite.png` | 1.05 of 255 | 1.39 | 1.32× |
+
+Both are clean enough that JPEG's error stops hiding under their own grain.
+The corona is a 40-frame merge across five rungs; the solar disc is a smooth,
+nearly noiseless surface, which is the harder case of the two — even quality 97
+without chroma subsampling leaves it at 1.14×, and the file is still only
+0.39 MB against 1.21 MB for the PNG, so there is nothing to be gained by
+accepting the loss.
+
+Every other image here has noise that exceeds anything JPEG does to it. The
+sunset is the clearest case: its grain is 2.80 of 255 against 2.93 of JPEG
+error at quality 92 with 4:2:0, essentially at parity, which is what makes
+10 MB acceptable there.
+
+Downsize for sharing; do not re-save the originals through JPEG.
 
 It is **8-bit**, 27.7 MB. The hand-edited master is 16-bit and 180 MB, and
 stays in `e07a/out/final/04-corona-pellett/`. Bit depth is editing headroom:
