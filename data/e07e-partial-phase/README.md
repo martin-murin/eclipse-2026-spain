@@ -18,7 +18,7 @@ valley. One frame, kept for the picture rather than for any measurement.
 ```
 raw/lights/   5   DSC07042, DSC07162 - DSC07164, DSC07362, ARW
 jpeg/         5   previews — not data
-MANIFEST.csv      one row per frame; `burst` separates the two moments
+MANIFEST.csv      one row per frame; `burst` separates the three moments
 ```
 
 | burst | frame | shutter | ISO | ev_offset |
@@ -28,6 +28,12 @@ MANIFEST.csv      one row per frame; `burst` separates the two moments
 | 1 | DSC07162 | 1/4000 | 400 | −6 |
 | 1 | DSC07163 | 1/500 | 400 | −3 |
 | 1 | DSC07164 | 1/60 | 400 | 0 |
+
+There is no `reference` column. Nothing here is stacked within a rung — the
+bracket has one frame per rung and the other two frames are single images — so
+no frame is a registration reference in the sense e07a uses the word. The
+bracket's merge is aligned on ev−03, which is recorded in
+`experiments/e07e-partial-phase/measurements/registration.json`.
 
 ## Times
 

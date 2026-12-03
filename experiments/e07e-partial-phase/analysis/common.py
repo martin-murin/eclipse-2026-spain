@@ -45,13 +45,16 @@ def light(row):
 def load(name):
     """A calibrated or merged frame, as (H, W, 3) in CAMERA orientation.
 
-    Siril writes FITS bottom-up, so its arrays are upside down relative to the
-    frame as shot. Flipping here, at the one point where Siril's output enters
-    the pipeline, keeps every step and every render the right way up; doing it
-    per-render invites exactly one of them to be forgotten.
+    Siril writes FITS bottom-up and says so in ROWORDER; files this pipeline
+    writes itself (merged.fit) are already in camera orientation and carry no
+    ROWORDER. The flip is therefore decided by the header, not assumed. The
+    first version flipped unconditionally, which turned merged.fit upside down
+    a second time -- every crescent render came out inverted, and a limb fit
+    against it put the solar edge at 453 px instead of 481.
     """
     import numpy as np
     sys.path.insert(0, str(E07A / "analysis"))
     import fitsio
-    data, _ = fitsio.read(OUT / name)
-    return np.flipud(np.moveaxis(data, 0, -1))
+    data, hdr = fitsio.read(OUT / name)
+    rgb = np.moveaxis(data, 0, -1)
+    return np.flipud(rgb) if "BOTTOM-UP" in str(hdr.get("ROWORDER", "")) else rgb
