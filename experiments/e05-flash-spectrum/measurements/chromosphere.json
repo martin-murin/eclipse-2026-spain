@@ -1,0 +1,132 @@
+{
+ "limb_speed": {
+  "magnitude": 1.0158,
+  "totality_s": 102,
+  "sun_radius_arcsec": 946.75,
+  "size_ratio": 1.0316,
+  "arcsec_per_s": 0.5866,
+  "km_per_arcsec": 735.1,
+  "km_per_s": 431.2
+ },
+ "fit_km": [
+  600.0,
+  6000.0
+ ],
+ "floor_km": [
+  8000.0,
+  11500.0
+ ],
+ "floor_alt_km": [
+  [
+   6000.0,
+   8000.0
+  ],
+  [
+   6000.0,
+   11500.0
+  ],
+  [
+   9750.0,
+   11500.0
+  ]
+ ],
+ "fit_alt_km": [
+  [
+   600.0,
+   4000.0
+  ],
+  [
+   1000.0,
+   6000.0
+  ]
+ ],
+ "continuum_nm": [
+  665.0,
+  690.0
+ ],
+ "contacts": {
+  "c2": {
+   "video_s": 354.92,
+   "err_s": 0.05,
+   "exponent": 1.38,
+   "amplitude": 21.77624884120458,
+   "background": 6.6458644913292755
+  },
+  "c3": {
+   "video_s": 456.38,
+   "err_s": 0.02,
+   "exponent": 1.08,
+   "amplitude": 104.01705466558595,
+   "background": 26.75220421854406
+  }
+ },
+ "lines": {
+  "H-alpha": {
+   "c2": {
+    "H_km": 1151.0,
+    "H_err_km": 360.0,
+    "amplitude": 279.4,
+    "floor": 355.3,
+    "H_range_km": [
+     836,
+     1841
+    ]
+   },
+   "c3": {
+    "H_km": 1683.0,
+    "H_err_km": 116.0,
+    "amplitude": 1786.6,
+    "floor": 227.8,
+    "H_range_km": [
+     1549,
+     1746
+    ]
+   }
+  },
+  "H-beta": {
+   "c2": {
+    "H_km": 687.0,
+    "H_err_km": 152.0,
+    "amplitude": 360.7,
+    "floor": 96.9,
+    "H_range_km": [
+     526,
+     2923
+    ]
+   },
+   "c3": {
+    "H_km": 1262.0,
+    "H_err_km": 138.0,
+    "amplitude": 1065.6,
+    "floor": 28.1,
+    "H_range_km": [
+     1253,
+     1345
+    ]
+   }
+  },
+  "He D3": {
+   "c2": {
+    "H_km": 877.0,
+    "H_err_km": 239.0,
+    "amplitude": 391.2,
+    "floor": 61.9,
+    "H_range_km": [
+     566,
+     1231
+    ]
+   },
+   "c3": {
+    "H_km": 882.0,
+    "H_err_km": 109.0,
+    "amplitude": 1548.3,
+    "floor": 181.4,
+    "H_range_km": [
+     657,
+     916
+    ]
+   }
+  }
+ },
+ "totality_measured_s": 101.46
+}

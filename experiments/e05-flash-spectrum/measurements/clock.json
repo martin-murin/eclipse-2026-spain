@@ -1,11 +1,14 @@
 {
- "source": "contact transitions located in the video by frame brightness",
- "method": "the spectrum's peak brightness steps down at C2 and up at C3; each contact gives the recording start independently",
+ "source": "contact transitions located in the video from the red continuum (665-690 nm), fitted as |t - C|^n -- see measurements/chromosphere.json",
+ "method": "the photospheric continuum vanishes at C2 and returns at C3; each contact gives the recording start independently",
  "container_creation_time": "20:27:03",
- "c2_video_s": 353,
- "c3_video_s": 457,
- "measured_span_s": 104,
+ "c2_video_s": 354.92,
+ "c3_video_s": 456.38,
+ "measured_span_s": 101.46,
  "predicted_totality_s": 102,
  "offset_s": -168,
- "uncertainty_s": 2
+ "uncertainty_s": 2,
+ "refined_offset_s": -168.65,
+ "refined_uncertainty_s": 0.27,
+ "note": "The contact times were first read off the saturated continuum's peak (353, 457 s, span 104 s), which starts falling while the crescent is still substantial. The continuum fit gives a 101.5 s span against 102 predicted. The refined offset lies inside the recorded -168 +/- 2 s, which is left as the value of record."
 }

@@ -68,13 +68,13 @@ hydrogen alpha and beta puts the middle one at 587.6 nm, which is helium D3 —
 the line found in an eclipse spectrum in 1868, before helium was known on
 Earth. Sodium D, the only other candidate at that colour, is 1.4 nm away and is
 an absorption line rather than an emission one. Second and third contact are
-independent measurements of the same instrument and agree on the dispersion to
-0.09 per cent.
+independent measurements of the same instrument, and their dispersions differ
+by 0.09 per cent.
 
 `flash-spectrum-curves.png` is the weakest of the four and is included for
-completeness: the continuum saturates for about two seconds either side of each
-contact, which is exactly the interval in which the lines would separate, so
-the curves show them tracking each other rather than any differential decay.
+completeness. Its windows end two seconds after second contact, too soon to
+show the lines separating -- which they do, over the following several seconds,
+and which the experiment's `heights.png` measures.
 
 ## Two things to carry with the pictures
 

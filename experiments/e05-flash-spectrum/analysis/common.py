@@ -27,8 +27,10 @@ OUT        = EXPERIMENT / "out"
 
 W, H, FPS = 1920, 1080, 50
 
-# Contact times in video seconds, from measurements/clock.json (+/- 2 s).
-C2, C3 = 353.0, 457.0
+# Contact times in video seconds, from the continuum fit in 05_lightcurve.py
+# (measurements/chromosphere.json). The first values, 353 and 457 s, were read
+# off the saturated continuum's peak and were 2.1 s and 0.6 s out.
+C2, C3 = 354.92, 456.38
 
 # Windows wide enough to hold the whole transition, not just the emission
 # phase: continuum before, emission during, corona after. `ref` is a frame of

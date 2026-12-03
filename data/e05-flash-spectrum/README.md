@@ -22,11 +22,16 @@ MANIFEST.csv                      one row — read this first
 The camera clock ran **168 ± 2 s behind** real time. `timestamp_camera` is the
 untouched container value, `timestamp_true` adds the correction.
 
-Within the recording, second contact is at **353 s** and third at **457 s**,
-located from the spectrum's own brightness step. The two give the recording
-start independently and agree: their separation is 104 s against a predicted
-totality of 102 s. Working in video seconds avoids the correction entirely, and
-the analysis does so.
+Within the recording, second contact is at **354.92 s** and third at
+**456.38 s**, timed from the red continuum (665-690 nm) vanishing and returning.
+Their separation is 101.5 s against a predicted totality of 102 s. The two give
+the recording start independently: a refined offset of -168.65 +/- 0.27 s,
+inside the recorded -168 +/- 2 s. Working in video seconds avoids the
+correction entirely, and the analysis does so.
+
+The contacts were first put at 353 and 457 s, read off the saturated
+continuum's peak, which starts falling while the crescent is still substantial.
+That gave a 104 s span and was 2.1 s out at C2.
 
 ## Calibration
 
@@ -41,12 +46,13 @@ which needs a calibrated scale.
   from the first frame to the last, across a scene that changed by orders of
   magnitude, and noise in that patch doubles during totality while its level
   does not. Brightness in this file is therefore not a measure of anything
-  outside it. The gain can be recovered relative to a patch of sky, which is
-  what `analysis/00_gain.py` does; absolute photometry cannot.
-- **The continuum saturates at both contacts.** Roughly two seconds either side
-  of each contact are clipped at full scale and carry no intensity. This is the
-  interval in which the lines fade fastest, so no differential decay between
-  species is measurable from this recording.
+  outside it, and absolute photometry cannot be recovered. The sky patch's
+  level tracks only the part of the change the camera failed to compensate;
+  its noise tracks the gain coarsely but is moved by the codec at the few per
+  cent level.
+- **The continuum saturates on the photospheric side of each contact** --
+  roughly two seconds before C2 and after C3. The chromospheric side, where the
+  lines' fading is measured, is unaffected: there the continuum has gone.
 
 ## Notes
 
