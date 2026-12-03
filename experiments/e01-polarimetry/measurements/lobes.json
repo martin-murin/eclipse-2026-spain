@@ -1,0 +1,396 @@
+{
+ "rungs": {
+  "7": {
+   "frames": {
+    "1": {
+     "file": "DSC_0179",
+     "moon_px": [
+      1543.47,
+      1285.03
+     ],
+     "moon_r_px": 351.34,
+     "sky_dn": 0.875,
+     "disc_after_sky_dn": 1.074,
+     "corona_1.12-1.3_dn": 14.74
+    },
+    "2": {
+     "file": "DSC_0186",
+     "moon_px": [
+      1529.48,
+      1289.67
+     ],
+     "moon_r_px": 351.99,
+     "sky_dn": 0.5,
+     "disc_after_sky_dn": 0.82,
+     "corona_1.12-1.3_dn": 11.59
+    },
+    "3": {
+     "file": "DSC_0193",
+     "moon_px": [
+      1512.88,
+      1305.96
+     ],
+     "moon_r_px": 352.52,
+     "sky_dn": 0.25,
+     "disc_after_sky_dn": 0.828,
+     "corona_1.12-1.3_dn": 11.42
+    },
+    "4": {
+     "file": "DSC_0200",
+     "moon_px": [
+      1502.66,
+      1319.41
+     ],
+     "moon_r_px": 352.07,
+     "sky_dn": 0.5,
+     "disc_after_sky_dn": 1.003,
+     "corona_1.12-1.3_dn": 13.73
+    }
+   },
+   "annuli": [
+    {
+     "lunar_radii": [
+      1.12,
+      1.3
+     ],
+     "corona_dn": 12.87,
+     "sets": {
+      "1": {
+       "modulation": 0.3617,
+       "modulation_err": 0.0088,
+       "lobe_pa": 90.0,
+       "lobe_pa_err": 0.7,
+       "axis_pa": 0.0,
+       "first_harmonic": 0.1409
+      },
+      "2": {
+       "modulation": 0.368,
+       "modulation_err": 0.0062,
+       "lobe_pa": 134.1,
+       "lobe_pa_err": 0.5,
+       "axis_pa": 44.1,
+       "first_harmonic": 0.0422
+      },
+      "3": {
+       "modulation": 0.3574,
+       "modulation_err": 0.0062,
+       "lobe_pa": 0.8,
+       "lobe_pa_err": 0.5,
+       "axis_pa": 90.8,
+       "first_harmonic": 0.0444
+      },
+      "4": {
+       "modulation": 0.3582,
+       "modulation_err": 0.0094,
+       "lobe_pa": 43.8,
+       "lobe_pa_err": 0.7,
+       "axis_pa": 133.8,
+       "first_harmonic": 0.143
+      }
+     },
+     "step_deg": [
+      44.1,
+      46.7,
+      42.9
+     ]
+    },
+    {
+     "lunar_radii": [
+      1.3,
+      1.6
+     ],
+     "corona_dn": 3.63,
+     "sets": {
+      "1": {
+       "modulation": 0.3932,
+       "modulation_err": 0.0172,
+       "lobe_pa": 90.2,
+       "lobe_pa_err": 1.3,
+       "axis_pa": 0.2,
+       "first_harmonic": 0.1256
+      },
+      "2": {
+       "modulation": 0.3878,
+       "modulation_err": 0.0136,
+       "lobe_pa": 132.8,
+       "lobe_pa_err": 1.0,
+       "axis_pa": 42.8,
+       "first_harmonic": 0.0342
+      },
+      "3": {
+       "modulation": 0.3866,
+       "modulation_err": 0.0098,
+       "lobe_pa": 0.8,
+       "lobe_pa_err": 0.7,
+       "axis_pa": 90.8,
+       "first_harmonic": 0.0457
+      },
+      "4": {
+       "modulation": 0.381,
+       "modulation_err": 0.0164,
+       "lobe_pa": 42.2,
+       "lobe_pa_err": 1.2,
+       "axis_pa": 132.2,
+       "first_harmonic": 0.1085
+      }
+     },
+     "step_deg": [
+      42.5,
+      48.0,
+      41.4
+     ]
+    },
+    {
+     "lunar_radii": [
+      1.6,
+      2.0
+     ],
+     "corona_dn": 1.11,
+     "sets": {
+      "1": {
+       "modulation": 0.379,
+       "modulation_err": 0.0195,
+       "lobe_pa": 88.7,
+       "lobe_pa_err": 1.5,
+       "axis_pa": 178.7,
+       "first_harmonic": 0.1219
+      },
+      "2": {
+       "modulation": 0.3701,
+       "modulation_err": 0.0143,
+       "lobe_pa": 133.0,
+       "lobe_pa_err": 1.1,
+       "axis_pa": 43.0,
+       "first_harmonic": 0.0262
+      },
+      "3": {
+       "modulation": 0.3539,
+       "modulation_err": 0.0103,
+       "lobe_pa": 179.8,
+       "lobe_pa_err": 0.8,
+       "axis_pa": 89.8,
+       "first_harmonic": 0.0396
+      },
+      "4": {
+       "modulation": 0.357,
+       "modulation_err": 0.0189,
+       "lobe_pa": 40.9,
+       "lobe_pa_err": 1.5,
+       "axis_pa": 130.9,
+       "first_harmonic": 0.0963
+      }
+     },
+     "step_deg": [
+      44.3,
+      46.9,
+      41.0
+     ]
+    }
+   ]
+  },
+  "6": {
+   "frames": {
+    "1": {
+     "file": "DSC_0178",
+     "moon_px": [
+      1546.45,
+      1280.98
+     ],
+     "moon_r_px": 351.69,
+     "sky_dn": 0.375,
+     "disc_after_sky_dn": 0.543,
+     "corona_1.12-1.3_dn": 6.7
+    },
+    "2": {
+     "file": "DSC_0185",
+     "moon_px": [
+      1536.78,
+      1285.06
+     ],
+     "moon_r_px": 351.96,
+     "sky_dn": 0.25,
+     "disc_after_sky_dn": 0.432,
+     "corona_1.12-1.3_dn": 5.37
+    },
+    "3": {
+     "file": "DSC_0192",
+     "moon_px": [
+      1505.81,
+      1299.64
+     ],
+     "moon_r_px": 352.32,
+     "sky_dn": 0.125,
+     "disc_after_sky_dn": 0.433,
+     "corona_1.12-1.3_dn": 5.38
+    },
+    "4": {
+     "file": "DSC_0199",
+     "moon_px": [
+      1494.18,
+      1314.12
+     ],
+     "moon_r_px": 352.12,
+     "sky_dn": 0.25,
+     "disc_after_sky_dn": 0.585,
+     "corona_1.12-1.3_dn": 6.69
+    }
+   },
+   "annuli": [
+    {
+     "lunar_radii": [
+      1.12,
+      1.3
+     ],
+     "corona_dn": 6.04,
+     "sets": {
+      "1": {
+       "modulation": 0.3577,
+       "modulation_err": 0.0097,
+       "lobe_pa": 89.4,
+       "lobe_pa_err": 0.8,
+       "axis_pa": 179.4,
+       "first_harmonic": 0.1476
+      },
+      "2": {
+       "modulation": 0.3544,
+       "modulation_err": 0.0072,
+       "lobe_pa": 133.1,
+       "lobe_pa_err": 0.6,
+       "axis_pa": 43.1,
+       "first_harmonic": 0.05
+      },
+      "3": {
+       "modulation": 0.3513,
+       "modulation_err": 0.0075,
+       "lobe_pa": 1.1,
+       "lobe_pa_err": 0.6,
+       "axis_pa": 91.1,
+       "first_harmonic": 0.0414
+      },
+      "4": {
+       "modulation": 0.3343,
+       "modulation_err": 0.0096,
+       "lobe_pa": 42.4,
+       "lobe_pa_err": 0.8,
+       "axis_pa": 132.4,
+       "first_harmonic": 0.1628
+      }
+     },
+     "step_deg": [
+      43.6,
+      48.0,
+      41.3
+     ]
+    },
+    {
+     "lunar_radii": [
+      1.3,
+      1.6
+     ],
+     "corona_dn": 1.76,
+     "sets": {
+      "1": {
+       "modulation": 0.3564,
+       "modulation_err": 0.0168,
+       "lobe_pa": 90.7,
+       "lobe_pa_err": 1.4,
+       "axis_pa": 0.7,
+       "first_harmonic": 0.1317
+      },
+      "2": {
+       "modulation": 0.3737,
+       "modulation_err": 0.0134,
+       "lobe_pa": 132.0,
+       "lobe_pa_err": 1.0,
+       "axis_pa": 42.0,
+       "first_harmonic": 0.0318
+      },
+      "3": {
+       "modulation": 0.3591,
+       "modulation_err": 0.0109,
+       "lobe_pa": 0.8,
+       "lobe_pa_err": 0.9,
+       "axis_pa": 90.8,
+       "first_harmonic": 0.0459
+      },
+      "4": {
+       "modulation": 0.3727,
+       "modulation_err": 0.017,
+       "lobe_pa": 42.2,
+       "lobe_pa_err": 1.3,
+       "axis_pa": 132.2,
+       "first_harmonic": 0.1263
+      }
+     },
+     "step_deg": [
+      41.3,
+      48.7,
+      41.5
+     ]
+    },
+    {
+     "lunar_radii": [
+      1.6,
+      2.0
+     ],
+     "corona_dn": 0.58,
+     "sets": {
+      "1": {
+       "modulation": 0.3669,
+       "modulation_err": 0.0189,
+       "lobe_pa": 89.8,
+       "lobe_pa_err": 1.5,
+       "axis_pa": 179.8,
+       "first_harmonic": 0.1352
+      },
+      "2": {
+       "modulation": 0.3873,
+       "modulation_err": 0.0162,
+       "lobe_pa": 136.0,
+       "lobe_pa_err": 1.2,
+       "axis_pa": 46.0,
+       "first_harmonic": 0.0138
+      },
+      "3": {
+       "modulation": 0.3389,
+       "modulation_err": 0.0112,
+       "lobe_pa": 178.2,
+       "lobe_pa_err": 0.9,
+       "axis_pa": 88.2,
+       "first_harmonic": 0.0311
+      },
+      "4": {
+       "modulation": 0.4056,
+       "modulation_err": 0.0167,
+       "lobe_pa": 44.0,
+       "lobe_pa_err": 1.2,
+       "axis_pa": 134.0,
+       "first_harmonic": 0.1176
+      }
+     },
+     "step_deg": [
+      46.2,
+      42.2,
+      45.7
+     ]
+    }
+   ]
+  }
+ },
+ "annuli_lunar_radii": [
+  [
+   1.12,
+   1.3
+  ],
+  [
+   1.3,
+   1.6
+  ],
+  [
+   1.6,
+   2.0
+  ]
+ ],
+ "sector_deg": 10,
+ "position_angle": "image, counterclockwise from up"
+}

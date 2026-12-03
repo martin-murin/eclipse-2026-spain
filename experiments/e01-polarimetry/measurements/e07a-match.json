@@ -1,0 +1,27 @@
+{
+ "export": "export/corona-plain.jpg",
+ "moon_centre_export_px": [
+  3912.38,
+  2743.11
+ ],
+ "moon_centre_found_px": [
+  3910.6,
+  2742.9
+ ],
+ "moon_r_export_px": 508.12,
+ "rotation_deg": 318.0,
+ "rotation_meaning": "e07a PA = e01 PA + rotation",
+ "corr": 0.529,
+ "corr_mirrored": 0.299,
+ "corr_best_beyond_30deg": 0.261,
+ "by_radius": {
+  "1.15-1.5": {
+   "rotation_deg": 318.9,
+   "corr": 0.949
+  },
+  "1.5-2.0": {
+   "rotation_deg": 317.9,
+   "corr": 0.438
+  }
+ }
+}

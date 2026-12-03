@@ -23,7 +23,7 @@ It does not hold the image data -- see [Data](#data).
 
 | | instrument | subject | state |
 |---|---|---|---|
-| `e01-polarimetry` | Nikon D3200, polarising filter | coronal polarisation | data, no analysis |
+| `e01-polarimetry` | Nikon D3200, 600 mm, linear polariser | coronal polarisation, four polariser angles | complete |
 | `e02-thermography` | Canon EOS 550D + 600D | exposure ladders, two focal lengths | data, not pursued |
 | `e03-wide-hdr` | Nikon Z 50, 16 mm | wide-field HDR, corona in landscape | not pursued |
 | `e04-beads-fx7` | Sony FX7 | Baily's beads, video | data not yet held |
